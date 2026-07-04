@@ -20,12 +20,12 @@ npm start        # dev server at http://localhost:4200
 
 ## Commands
 
-| Command | Description |
-|---|---|
-| `npm start` | Dev server with hot reload |
+| Command         | Description                 |
+| --------------- | --------------------------- |
+| `npm start`     | Dev server with hot reload  |
 | `npm run build` | Production build to `dist/` |
-| `npm test` | Unit tests via Vitest |
-| `npm run watch` | Dev build in watch mode |
+| `npm test`      | Unit tests via Vitest       |
+| `npm run watch` | Dev build in watch mode     |
 
 ## Project structure
 
