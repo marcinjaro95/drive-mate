@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-DriveMate is an Angular 21 SPA for car maintenance tracking with AI-generated service schedules. Stack: Angular 21 standalone components, Supabase (auth + PostgreSQL + RLS), Cloudflare Pages, GitHub Actions CI.
+DriveMate is an Angular 21 SPA for car maintenance tracking with AI-generated service schedules. Stack: Angular 21 standalone components, Supabase (auth + PostgreSQL + RLS), Cloudflare Workers Static Assets, GitHub Actions CI.
 
 ## Hard Rules
 
@@ -12,8 +12,14 @@ DriveMate is an Angular 21 SPA for car maintenance tracking with AI-generated se
 ## Project Structure
 
 - `src/app/` — app root: `app.ts`, `app.html`, `app.scss`, `app.config.ts`, `app.routes.ts`
+  - `auth/` — login and signup screens
+  - `core/` — services (`AuthService`, `VehicleService`, `ServiceRecordService`, `AiScheduleService`), models, guards, Supabase client
+  - `dashboard/` — post-login home screen
+  - `shared/` — reusable UI components (e.g. `confirm-dialog`)
+  - `vehicles/` — vehicle list, add, edit, and schedule-view screens
 - `src/main.ts` — bootstrap entry; `src/styles.scss` — global SCSS
-- `public/` — static assets for Cloudflare Pages
+- `functions/worker.ts` — Cloudflare Worker entry point; handles `POST /api/ai` (OpenRouter proxy) and `POST /api/vin` (AutoRef EU → NHTSA VIN lookup)
+- `public/` — static assets served by Cloudflare Workers Static Assets
 - `context/` — 10x workflow artifacts; `context/archive/` is read-only
 
 Full PRD: `@context/foundation/prd.md`. Stack rationale: `@context/foundation/tech-stack.md`.
@@ -38,10 +44,10 @@ Framework: Vitest via Angular CLI. Specs are not auto-generated (schematics set 
 
 ## Commit & PR Guidelines
 
-No convention established in git history yet. Document the agreed format here once set. CI auto-deploys to Cloudflare Pages on merge.
+Conventional Commits: `type(scope): description`. Types in use: `feat`, `fix`, `docs`, `test`, `chore`, `review`. CI runs on every push to `master` and on PRs: Prettier check → typecheck → Vitest → Playwright e2e. There is no auto-deploy step in CI; deploy is manual via `npx wrangler deploy`.
 
 ## Architecture Notes
 
-- FR-005 (AI schedule): the Anthropic API call must route through a server-side proxy (Cloudflare Worker or Supabase Edge Function) — the SPA cannot hold an API key.
-- FR-001/FR-004 (VIN lookup): the EU/Polish-market VIN API is unresolved — see Open Question 1 in `@context/foundation/prd.md` before starting this work.
+- FR-005 (AI schedule): routed through `functions/worker.ts POST /api/ai` → OpenRouter (`OPENROUTER_API_KEY` env var). The SPA sends requests to `/api/ai`; the key never leaves the Worker.
+- FR-001/FR-004 (VIN lookup): resolved. `functions/worker.ts POST /api/vin` tries AutoRef EU first (`AUTOREF_API_KEY`), falls back to NHTSA if AutoRef returns 404 or is unavailable.
 - **Error contracts**: data services (`VehicleService`, `ServiceRecordService`) throw on error; `AuthService` returns `AuthError | null`. Do not introduce a third pattern.

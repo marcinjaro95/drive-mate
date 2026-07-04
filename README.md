@@ -1,59 +1,52 @@
-# BootstrapScaffoldTemp
+# DriveMate
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.1 .
+AI-powered car maintenance tracker for non-mechanic car owners. Add your vehicle, get a personalised maintenance schedule, and log service history — all in one place.
 
-## Development server
+## Stack
 
-To start a local development server, run:
+- **Frontend**: Angular 21 (standalone components, signals, strict mode)
+- **Backend/Auth**: Supabase (PostgreSQL + Row Level Security + email/OAuth auth)
+- **Hosting**: Cloudflare Workers Static Assets (SPA + API routes in one Worker)
+- **AI**: Anthropic Claude via a server-side proxy (`POST /api/ai`)
+- **VIN lookup**: AutoRef EU → NHTSA via server-side proxy (`POST /api/vin`)
+- **CI**: GitHub Actions → auto-deploy on merge
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Getting started
 
 ```bash
-ng generate component component-name
+npm install
+npm start        # dev server at http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Commands
+
+| Command | Description |
+|---|---|
+| `npm start` | Dev server with hot reload |
+| `npm run build` | Production build to `dist/` |
+| `npm test` | Unit tests via Vitest |
+| `npm run watch` | Dev build in watch mode |
+
+## Project structure
+
+```
+src/app/          # Standalone components, services, routes
+src/main.ts       # Bootstrap entry
+src/styles.scss   # Global styles
+public/           # Static assets
+context/          # 10x workflow artifacts (PRD, tech-stack, change plans)
+```
+
+## Key constraints
+
+- **Data isolation**: every Supabase query is gated by Row Level Security — one user can never read another user's data.
+- **AI source attribution**: no maintenance item is rendered without a traceable source (manufacturer schedule or service record).
+- **API keys stay server-side**: the Anthropic API key never reaches the SPA — all AI calls go through the Cloudflare Worker proxy.
+
+## Deployment
 
 ```bash
-ng generate --help
+npx wrangler deploy    # deploys SPA + Worker API routes atomically
 ```
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+CI auto-deploys to Cloudflare on merge to `master`.
