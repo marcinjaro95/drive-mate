@@ -1,8 +1,8 @@
+import { provideIonicAngular } from '@ionic/angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmModalService } from '../../shared/confirm-modal/confirm-modal';
+import { NotificationService } from '../../core/notification/notification.service';
 import { ScheduleViewComponent } from './schedule-view';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import { AiScheduleService } from '../../core/ai-schedule/ai-schedule.service';
@@ -53,7 +53,7 @@ describe('ScheduleViewComponent — delete flow', () => {
     TestBed.configureTestingModule({
       imports: [ScheduleViewComponent],
       providers: [
-        provideAnimationsAsync(),
+        provideIonicAngular(),
         provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
         {
@@ -70,7 +70,9 @@ describe('ScheduleViewComponent — delete flow', () => {
       ],
     });
     TestBed.overrideComponent(ScheduleViewComponent, {
-      set: { providers: [{ provide: MatDialog, useValue: { open: dialogOpenSpy } }] },
+      set: {
+        providers: [{ provide: ConfirmModalService, useValue: { open: dialogOpenSpy } }],
+      },
     });
     await TestBed.compileComponents();
 
@@ -84,17 +86,17 @@ describe('ScheduleViewComponent — delete flow', () => {
     component.vehicle.set(vehicle);
     component.openDeleteDialog();
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    expect(config.data.title).toContain('Toyota');
-    expect(config.data.title).toContain('Yaris');
+    const [config] = dialogOpenSpy.mock.calls[0];
+    expect(config.title).toContain('Toyota');
+    expect(config.title).toContain('Yaris');
   });
 
   it('onConfirm calls deleteVehicle and navigates to /dashboard', async () => {
     component.vehicle.set(vehicle);
     component.openDeleteDialog();
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    await config.data.onConfirm();
+    const [config] = dialogOpenSpy.mock.calls[0];
+    await config.onConfirm();
 
     expect(deleteVehicleSpy).toHaveBeenCalledWith('v1');
     expect(navigateSpy).toHaveBeenCalledWith(['/dashboard']);
@@ -107,8 +109,8 @@ describe('ScheduleViewComponent — delete flow', () => {
     component.vehicle.set(vehicle);
     component.openDeleteDialog();
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    await expect(config.data.onConfirm()).rejects.toThrow('delete failed');
+    const [config] = dialogOpenSpy.mock.calls[0];
+    await expect(config.onConfirm()).rejects.toThrow('delete failed');
   });
 });
 
@@ -126,8 +128,8 @@ describe('ScheduleViewComponent — generation flow', () => {
     TestBed.configureTestingModule({
       imports: [ScheduleViewComponent],
       providers: [
+        provideIonicAngular(),
         provideRouter([]),
-        provideAnimationsAsync(),
         { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
         {
           provide: VehicleService,
@@ -167,7 +169,7 @@ describe('ScheduleViewComponent — generation flow', () => {
     fixture.detectChanges();
     await flushPromises();
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('.error-card button');
+    const button = fixture.nativeElement.querySelector('.error-card ion-button');
     expect(button?.textContent?.trim()).toContain('Try again');
   });
 
@@ -178,7 +180,7 @@ describe('ScheduleViewComponent — generation flow', () => {
     fixture.detectChanges();
     await flushPromises();
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('.error-card button');
+    const button = fixture.nativeElement.querySelector('.error-card ion-button');
     button.click();
     fixture.detectChanges();
     await flushPromises();
@@ -197,7 +199,7 @@ describe('ScheduleViewComponent — generation flow', () => {
     component.isLoading.set(false);
     component.isGenerating.set(true);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.skeleton-card')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-skeleton-card')).not.toBeNull();
   });
 
   it('renders filtered empty-state when generateAndSave resolves with empty array', async () => {
@@ -238,8 +240,8 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
       TestBed.configureTestingModule({
         imports: [ScheduleViewComponent],
         providers: [
+          provideIonicAngular(),
           provideRouter([]),
-          provideAnimationsAsync(),
           { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
           {
             provide: VehicleService,
@@ -256,7 +258,9 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
         ],
       });
       TestBed.overrideComponent(ScheduleViewComponent, {
-        set: { providers: [{ provide: MatSnackBar, useValue: { open: snackBarOpenSpy } }] },
+        set: {
+          providers: [{ provide: NotificationService, useValue: { show: snackBarOpenSpy } }],
+        },
       });
       await TestBed.compileComponents();
       fixture = TestBed.createComponent(ScheduleViewComponent);
@@ -270,8 +274,6 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
       expect(component.serviceRecordsUnavailable()).toBe(true);
       expect(snackBarOpenSpy).toHaveBeenCalledWith(
         'Schedule generated without service history — some intervals may be approximate.',
-        undefined,
-        { duration: 5000 },
       );
     });
 
@@ -292,8 +294,8 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
       TestBed.configureTestingModule({
         imports: [ScheduleViewComponent],
         providers: [
+          provideIonicAngular(),
           provideRouter([]),
-          provideAnimationsAsync(),
           { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
           {
             provide: VehicleService,
@@ -310,7 +312,9 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
         ],
       });
       TestBed.overrideComponent(ScheduleViewComponent, {
-        set: { providers: [{ provide: MatSnackBar, useValue: { open: snackBarOpenSpy } }] },
+        set: {
+          providers: [{ provide: NotificationService, useValue: { show: snackBarOpenSpy } }],
+        },
       });
       await TestBed.compileComponents();
       fixture = TestBed.createComponent(ScheduleViewComponent);
@@ -339,8 +343,8 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
       TestBed.configureTestingModule({
         imports: [ScheduleViewComponent],
         providers: [
+          provideIonicAngular(),
           provideRouter([]),
-          provideAnimationsAsync(),
           { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
           {
             provide: VehicleService,
@@ -359,7 +363,9 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
         ],
       });
       TestBed.overrideComponent(ScheduleViewComponent, {
-        set: { providers: [{ provide: MatSnackBar, useValue: { open: snackBarOpenSpy } }] },
+        set: {
+          providers: [{ provide: NotificationService, useValue: { show: snackBarOpenSpy } }],
+        },
       });
       await TestBed.compileComponents();
       fixture = TestBed.createComponent(ScheduleViewComponent);
@@ -376,8 +382,6 @@ describe('ScheduleViewComponent — service-records unavailable', () => {
       expect(component.serviceRecordsUnavailable()).toBe(true);
       expect(snackBarOpenSpy).toHaveBeenCalledWith(
         'Schedule generated without service history — some intervals may be approximate.',
-        undefined,
-        { duration: 5000 },
       );
     });
 

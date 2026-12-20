@@ -1,142 +1,148 @@
-<div class="page-content">
-  <div class="back-link">
-    <a routerLink="/dashboard">← My cars</a>
-  </div>
+@let v = vehicle();
+<app-page-header
+  [title]="v ? v.year + ' ' + v.make + ' ' + v.model : 'Service schedule'"
+  [subtitle]="v ? v.engine_capacity + 'L · ' + v.fuel_type : undefined"
+  backLabel="My cars"
+  backLink="/dashboard"
+>
+  @if (v) {
+    <ion-button headerActions fill="outline" class="dm-on-gradient" (click)="openDeleteDialog()">
+      Delete car
+    </ion-button>
+  }
+</app-page-header>
 
-  @if (!isLoading()) {
-    @let v = vehicle();
+<div class="page-content page-content-overlap">
+  @if (isLoading()) {
+    <app-skeleton-card />
+  } @else {
     @if (v) {
-      <div class="vehicle-header">
-        <div>
-          <h2>{{ v.year }} {{ v.make }} {{ v.model }}</h2>
-          <p>{{ v.engine_capacity }}L · {{ v.fuel_type }}</p>
-        </div>
-        <button mat-stroked-button color="warn" (click)="openDeleteDialog()">Delete car</button>
+      <div class="vehicle-actions">
+        <a [routerLink]="['/dashboard/vehicles', v.id, 'edit']">Edit car</a>
       </div>
     }
-  }
 
-  @if (isLoading()) {
-    <div class="spinner-container">
-      <mat-progress-spinner mode="indeterminate" />
-    </div>
-  } @else {
     @if (isGenerating()) {
       <div class="schedule-list">
         @for (_ of [1, 2, 3, 4, 5]; track $index) {
-          <mat-card class="skeleton-card">
-            <mat-card-content>
-              <div class="skeleton-bar"></div>
-              <div class="skeleton-bar short"></div>
-            </mat-card-content>
-          </mat-card>
+          <app-skeleton-card />
         }
       </div>
     } @else if (error()) {
-      <mat-card class="error-card">
-        <mat-card-content>
-          <p>{{ error() }}</p>
-          <button mat-raised-button (click)="retry()">Try again</button>
-        </mat-card-content>
-      </mat-card>
+      <div class="dm-card error-card">
+        <p>{{ error() }}</p>
+        <ion-button (click)="retry()">Try again</ion-button>
+      </div>
     } @else if (scheduleItems().length === 0) {
-      <mat-card>
-        <mat-card-content>
-          <p>
-            All schedule items were filtered because they lacked source attribution. Try
-            regenerating.
-          </p>
-          <button mat-raised-button (click)="retry()">Regenerate</button>
-        </mat-card-content>
-      </mat-card>
+      <div class="dm-card">
+        <p>
+          All schedule items were filtered because they lacked source attribution. Try regenerating.
+        </p>
+        <ion-button (click)="retry()">Regenerate</ion-button>
+      </div>
     } @else {
       <div class="schedule-list">
         @for (item of scheduleItems(); track item.id) {
-          <mat-card class="schedule-card" data-testid="schedule-item">
-            <mat-card-header>
-              <mat-card-title>{{ item.item }}</mat-card-title>
-              <mat-chip [class]="urgencyClass(item.urgency)">
-                {{ item.urgency }}
-              </mat-chip>
-            </mat-card-header>
-            <mat-card-content>
-              @if (item.next_due_km !== null) {
-                <p>Next due: {{ item.next_due_km | number }} km</p>
-              } @else if (item.next_due_date) {
-                <p>Next due: {{ item.next_due_date }}</p>
-              }
-              <small data-testid="schedule-item-source">Source: {{ item.source }}</small>
+          <div class="dm-card schedule-card" data-testid="schedule-item">
+            <div class="schedule-card-head">
+              <h2>{{ item.item }}</h2>
+              <app-status-badge [status]="item.urgency" />
+            </div>
 
-              @if (expandedItem()?.id === item.id) {
-                <div class="mark-done-form">
-                  <form [formGroup]="markDoneForm">
-                    <mat-form-field appearance="outline">
-                      <mat-label>Service date</mat-label>
-                      <input type="date" matInput formControlName="service_date" />
-                      @if (
-                        markDoneForm.controls.service_date.touched &&
-                        markDoneForm.controls.service_date.invalid
-                      ) {
-                        <mat-error>Date is required</mat-error>
-                      }
-                    </mat-form-field>
+            @if (item.next_due_km !== null) {
+              <p class="due">Next due: {{ item.next_due_km | number }} km</p>
+            } @else if (item.next_due_date) {
+              <p class="due">Next due: {{ item.next_due_date }}</p>
+            }
+            <small data-testid="schedule-item-source">Source: {{ item.source }}</small>
 
-                    <mat-form-field appearance="outline">
-                      <mat-label>Mileage (km)</mat-label>
-                      <input type="number" matInput formControlName="mileage" min="0" />
-                      @if (
-                        markDoneForm.controls.mileage.touched &&
-                        markDoneForm.controls.mileage.invalid
-                      ) {
-                        <mat-error>Valid mileage is required</mat-error>
-                      }
-                    </mat-form-field>
+            @if (expandedItem()?.id === item.id) {
+              <div class="mark-done-form">
+                <form [formGroup]="markDoneForm">
+                  <app-field
+                    label="Service date"
+                    [error]="
+                      markDoneForm.controls.service_date.touched &&
+                      markDoneForm.controls.service_date.invalid
+                        ? 'Date is required'
+                        : null
+                    "
+                  >
+                    <ion-input
+                      fill="outline"
+                      class="dm-field"
+                      aria-label="Service date"
+                      type="date"
+                      formControlName="service_date"
+                    />
+                  </app-field>
 
-                    <mat-form-field appearance="outline">
-                      <mat-label>Notes (optional)</mat-label>
-                      <textarea matInput formControlName="notes" rows="3"></textarea>
-                    </mat-form-field>
-                  </form>
+                  <app-field
+                    label="Mileage (km)"
+                    [error]="
+                      markDoneForm.controls.mileage.touched && markDoneForm.controls.mileage.invalid
+                        ? 'Valid mileage is required'
+                        : null
+                    "
+                  >
+                    <ion-input
+                      fill="outline"
+                      class="dm-field"
+                      aria-label="Mileage (km)"
+                      type="number"
+                      min="0"
+                      formControlName="mileage"
+                    />
+                  </app-field>
 
-                  @if (saveError()) {
-                    <p class="save-error">{{ saveError() }}</p>
-                  }
+                  <app-field label="Notes (optional)">
+                    <ion-textarea
+                      fill="outline"
+                      class="dm-field"
+                      aria-label="Notes"
+                      [rows]="3"
+                      formControlName="notes"
+                    />
+                  </app-field>
+                </form>
 
-                  <div class="mark-done-actions">
-                    <button
-                      mat-raised-button
-                      color="primary"
-                      [disabled]="isSaving()"
-                      (click)="saveMarkDone()"
-                    >
-                      Save
-                    </button>
-                    <button mat-button [disabled]="isSaving()" (click)="cancelMarkDone()">
-                      Cancel
-                    </button>
-                  </div>
+                @if (saveError()) {
+                  <app-banner variant="error">{{ saveError() }}</app-banner>
+                }
+
+                <div class="mark-done-actions">
+                  <ion-button [disabled]="isSaving()" (click)="saveMarkDone()">Save</ion-button>
+                  <ion-button
+                    fill="outline"
+                    class="dm-neutral"
+                    [disabled]="isSaving()"
+                    (click)="cancelMarkDone()"
+                  >
+                    Cancel
+                  </ion-button>
                 </div>
-              }
-            </mat-card-content>
+              </div>
+            }
 
             @if (savedItems().has(item.id)) {
-              <mat-card-actions>
-                <span class="saved-label">Saved ✓</span>
-              </mat-card-actions>
+              <p class="saved-label">Saved ✓</p>
             } @else if (expandedItem()?.id !== item.id) {
-              <mat-card-actions>
-                <button mat-button (click)="openMarkDone(item)">Mark as done</button>
-              </mat-card-actions>
+              <ion-button fill="outline" class="dm-neutral mark-done" (click)="openMarkDone(item)">
+                Mark as done
+              </ion-button>
             }
-          </mat-card>
+          </div>
         }
       </div>
 
       @if (mileageSyncWarning()) {
-        <div class="mileage-warning">
-          <span>Service recorded, but odometer was not updated.</span>
-          <button mat-button (click)="mileageSyncWarning.set(false)">Dismiss</button>
-        </div>
+        <app-banner
+          variant="warning"
+          [dismissible]="true"
+          (dismissed)="mileageSyncWarning.set(false)"
+        >
+          Service recorded, but odometer was not updated.
+        </app-banner>
       }
     }
   }

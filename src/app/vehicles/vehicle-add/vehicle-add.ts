@@ -1,10 +1,10 @@
 import { Component, signal, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
+import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
+import { BannerComponent } from '../../shared/banner/banner';
+import { FieldComponent } from '../../shared/field/field';
+import { PageHeaderComponent } from '../../shared/page-header/page-header';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import { VinDecoderService } from '../../core/vehicles/vin-decoder.service';
 
@@ -13,10 +13,13 @@ import { VinDecoderService } from '../../core/vehicles/vin-decoder.service';
   imports: [
     ReactiveFormsModule,
     RouterModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
+    IonButton,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    BannerComponent,
+    FieldComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './vehicle-add.html',
   styleUrl: './vehicle-add.scss',

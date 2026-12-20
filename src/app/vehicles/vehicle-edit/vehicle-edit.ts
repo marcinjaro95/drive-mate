@@ -1,13 +1,13 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { IonButton, IonIcon, IonInput, IonSelect, IonSelectOption } from '@ionic/angular';
+import { BannerComponent } from '../../shared/banner/banner';
+import { FieldComponent } from '../../shared/field/field';
+import { PageHeaderComponent } from '../../shared/page-header/page-header';
+import { lockClosedOutline } from 'ionicons/icons';
+import { NotificationService } from '../../core/notification/notification.service';
+import { SkeletonCardComponent } from '../../shared/skeleton-card/skeleton-card';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import type { Vehicle } from '../../core/models/vehicle.model';
 
@@ -16,13 +16,15 @@ import type { Vehicle } from '../../core/models/vehicle.model';
   imports: [
     ReactiveFormsModule,
     RouterModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    MatSnackBarModule,
+    IonButton,
+    IonIcon,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    BannerComponent,
+    FieldComponent,
+    PageHeaderComponent,
+    SkeletonCardComponent,
   ],
   templateUrl: './vehicle-edit.html',
   styleUrl: './vehicle-edit.scss',
@@ -32,7 +34,9 @@ export class VehicleEditComponent implements OnInit {
   private readonly vehicleService = inject(VehicleService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly notifications = inject(NotificationService);
+
+  protected readonly lockIcon = lockClosedOutline;
 
   readonly vehicleId = this.route.snapshot.params['id'] as string;
 
@@ -97,9 +101,7 @@ export class VehicleEditComponent implements OnInit {
         current_mileage: current_mileage ?? null,
         ai_schedule: null,
       });
-      this.snackBar.open('Vehicle updated — regenerating AI schedule…', undefined, {
-        duration: 5000,
-      });
+      void this.notifications.show('Vehicle updated — regenerating AI schedule…');
       await this.router.navigate(['/dashboard/vehicles', this.vehicleId]);
     } catch (err: unknown) {
       this.error.set(err instanceof Error ? err.message : 'Failed to save changes');

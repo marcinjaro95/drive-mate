@@ -117,3 +117,18 @@
 - [x] 2.3 Globalne style `.dm-card` i `ion-button` (`components.scss`)
 - [x] 2.4 `npm run build`, `npm test` (97 zaliczonych), eslint, tsc: bez błędów
 - [ ] 2.5 Ręczna weryfikacja wizualna w przeglądarce (po podpięciu w Fazie 3)
+
+## Decyzje Fazy 3
+- `ion-app` + `ion-router-outlet` w `app.ts`; `DashboardComponent` to cienka powłoka (`ion-content` + zagnieżdżony `router-outlet`). Przycisk Sign out przeniesiony do nagłówka listy aut.
+- Nowe komponenty: `app-field` (etykieta nad kontrolką, błąd/podpowiedź pod), `app-auth-layout` (mobile: gradient u góry, desktop: karta na gradiencie), `NotificationService` (toast zamiast snackbara).
+- Pola: `ion-input`/`ion-select`/`ion-textarea` z `fill="outline"` i klasą `dm-field` (obrys 1px, promień 12px).
+- Usunięte: `@angular/material`, `@angular/cdk`, `@angular/animations`, stary `confirm-dialog`, ikony i fonty Material, zmienne `--mat-*`/`--color-*`.
+- Budżet bundla `initial` podniesiony z 500kB/1MB do 1.25MB/1.5MB: Ionic ma ok. 890 kB surowego JS (ok. 242 kB po kompresji; Material miał 507 kB surowego).
+
+### Faza 3: Migracja ekranów
+- [x] 3.1 Powłoka aplikacji, login, signup, lista aut, dodawanie, edycja, harmonogram
+- [x] 3.2 Specyfikacje przepięte na `ConfirmModalService`/`NotificationService` (101 testów zaliczonych)
+- [x] 3.3 Build, tsc, eslint (pliki zmienione): bez błędów
+- [x] 3.4 Ekran logowania sprawdzony w przeglądarce (jasny/ciemny, mobile/desktop)
+- [ ] 3.5 Ekrany po zalogowaniu sprawdzone w przeglądarce (wymaga backendu Supabase)
+- [ ] 3.6 e2e `critical-journey` (selektor popovera `ion-select`) niezweryfikowany

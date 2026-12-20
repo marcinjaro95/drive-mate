@@ -1,3 +1,5 @@
+import { NotificationService } from '../../core/notification/notification.service';
+import { provideIonicAngular } from '@ionic/angular';
 import { TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -5,7 +7,6 @@ import {
   Router,
   ActivatedRoute,
 } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { VehicleEditComponent } from './vehicle-edit';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import type { Vehicle } from '../../core/models/vehicle.model';
@@ -39,7 +40,8 @@ describe('VehicleEditComponent', () => {
     TestBed.configureTestingModule({
       imports: [VehicleEditComponent],
       providers: [
-        provideAnimationsAsync(),
+        provideIonicAngular(),
+        { provide: NotificationService, useValue: { show: vi.fn().mockResolvedValue(undefined) } },
         provideRouter([], withDisabledInitialNavigation()),
         { provide: ActivatedRoute, useValue: { snapshot: { params: { id: 'v1' } } } },
         {
@@ -122,19 +124,17 @@ describe('VehicleEditComponent', () => {
     expect(c.isSubmitting()).toBe(false);
   });
 
-  it('shows a schedule-regeneration snackbar on successful save', async () => {
+  it('shows a schedule-regeneration notification on successful save', async () => {
     setup();
     await TestBed.compileComponents();
     const fixture = TestBed.createComponent(VehicleEditComponent);
     await fixture.whenStable();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const openSpy = vi.spyOn((fixture.componentInstance as any).snackBar, 'open');
+    const openSpy = vi.spyOn((fixture.componentInstance as any).notifications, 'show');
 
     await fixture.componentInstance.onSubmit();
 
-    expect(openSpy).toHaveBeenCalledWith('Vehicle updated — regenerating AI schedule…', undefined, {
-      duration: 5000,
-    });
+    expect(openSpy).toHaveBeenCalledWith('Vehicle updated — regenerating AI schedule…');
   });
 
   it('cancel — updateVehicle is never called without explicit submit', async () => {

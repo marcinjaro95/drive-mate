@@ -1,23 +1,11 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
-import { MatButtonModule } from '@angular/material/button';
-import { AuthService } from '../core/auth/auth.service';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { IonContent } from '@ionic/angular';
 
+/** Authenticated shell: a scrolling Ionic content area hosting the routed screens. */
 @Component({
   selector: 'app-dashboard',
-  imports: [MatButtonModule, RouterOutlet],
+  imports: [IonContent, RouterOutlet],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
 })
-export class DashboardComponent {
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
-
-  async signOut(): Promise<void> {
-    try {
-      await this.auth.signOut();
-    } finally {
-      await this.router.navigate(['/login']);
-    }
-  }
-}
+export class DashboardComponent {}

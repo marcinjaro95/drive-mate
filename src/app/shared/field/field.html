@@ -1,0 +1,9 @@
+<div class="field">
+  <span class="field-label">{{ label() }}</span>
+  <ng-content />
+  @if (error()) {
+    <p class="field-message field-error" role="alert">{{ error() }}</p>
+  } @else if (hint()) {
+    <p class="field-message">{{ hint() }}</p>
+  }
+</div>

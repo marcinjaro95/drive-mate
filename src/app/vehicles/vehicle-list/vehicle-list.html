@@ -1,37 +1,49 @@
-<div class="page-content">
+<app-page-header title="My cars" subtitle="Your vehicles and their service schedules">
+  <ion-button headerActions fill="outline" class="dm-on-gradient" (click)="signOut()">
+    Sign out
+  </ion-button>
+</app-page-header>
+
+<div class="page-content page-content-overlap">
   @if (isLoading()) {
-    <div class="spinner-container">
-      <mat-progress-spinner mode="indeterminate" />
-    </div>
+    <app-skeleton-card />
+    <app-skeleton-card />
   } @else if (error()) {
-    <p class="error-message">{{ error() }}</p>
+    <app-banner variant="error">{{ error() }}</app-banner>
   } @else if (vehicles().length === 0) {
-    <div class="empty-state">
-      <p>No cars added yet.</p>
-      <button mat-raised-button color="primary" (click)="addCar()">Add your first car</button>
-    </div>
+    <app-empty-state
+      title="No cars added yet"
+      message="Add your first car to get an AI-generated service schedule."
+      [icon]="carIcon"
+    >
+      <ion-button (click)="addCar()">Add your first car</ion-button>
+    </app-empty-state>
   } @else {
     <div class="vehicle-list">
       @for (v of vehicles(); track v.id) {
-        <mat-card class="vehicle-card" (click)="openVehicle(v.id)">
-          <mat-card-header>
-            <mat-card-title>{{ v.year }} {{ v.make }} {{ v.model }}</mat-card-title>
-            <mat-card-subtitle>{{ v.engine_capacity }}L {{ v.fuel_type }}</mat-card-subtitle>
-          </mat-card-header>
+        <div
+          class="dm-card vehicle-card"
+          role="link"
+          tabindex="0"
+          (click)="openVehicle(v.id)"
+          (keydown.enter)="openVehicle(v.id)"
+        >
+          <h2>{{ v.year }} {{ v.make }} {{ v.model }}</h2>
+          <p class="vehicle-meta">{{ v.engine_capacity }}L {{ v.fuel_type }}</p>
           @if (v.current_mileage !== null) {
-            <mat-card-content>
-              <p>{{ v.current_mileage | number }} km</p>
-            </mat-card-content>
+            <p class="vehicle-mileage">{{ v.current_mileage | number }} km</p>
           }
-          <mat-card-actions>
-            <button mat-stroked-button (click)="editCar($event, v.id)">Edit</button>
-            <button mat-stroked-button color="warn" (click)="deleteCar($event, v)">Delete</button>
-          </mat-card-actions>
-        </mat-card>
+          <div class="vehicle-actions">
+            <ion-button fill="outline" class="dm-neutral" (click)="editCar($event, v.id)">
+              Edit
+            </ion-button>
+            <ion-button fill="outline" color="danger" (click)="deleteCar($event, v)">
+              Delete
+            </ion-button>
+          </div>
+        </div>
       }
-      <div class="add-car-row">
-        <button mat-raised-button color="primary" (click)="addCar()">Add another car</button>
-      </div>
+      <ion-button class="add-car" (click)="addCar()">Add another car</ion-button>
     </div>
   }
 </div>

@@ -73,7 +73,7 @@ test.describe('Critical user journey', () => {
       }),
     );
 
-    // Step 1: Sign in using label-based locators (mat-label associates via aria-labelledby)
+    // Step 1: Sign in using label-based locators (ion-input forwards its aria-label to the native input)
     await page.goto('/login');
     await page.getByLabel('Email').fill(TEST_EMAIL);
     await page.getByLabel('Password').fill(TEST_PASSWORD);
@@ -89,11 +89,11 @@ test.describe('Critical user journey', () => {
     await page.getByLabel('Year').fill('2020');
     await page.getByLabel('Engine capacity (L)').fill('2.0');
 
-    // Step 4: Open the mat-select fuel type overlay and select Gasoline
-    // getByRole('option') searches globally — Angular Material appends mat-option to <body>
+    // Step 4: Open the ion-select popover and pick Gasoline.
+    // Ionic renders the popover options (ion-radio) in an overlay appended to <body>.
     await page.getByLabel('Fuel type').click();
-    await page.getByRole('option', { name: 'Gasoline' }).click();
-    await expect(page.getByRole('option', { name: 'Gasoline' })).toBeHidden();
+    await page.locator('ion-select-popover ion-radio', { hasText: 'Gasoline' }).click();
+    await expect(page.locator('ion-select-popover')).toBeHidden();
 
     // Step 5: Submit the form; wait for navigation to the vehicle detail / schedule-view page
     await page.getByRole('button', { name: /save car/i }).click();
