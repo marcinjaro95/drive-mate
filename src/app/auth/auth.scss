@@ -1,0 +1,21 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-submit {
+  margin-top: var(--dm-space-2);
+}
+
+.auth-error {
+  margin: var(--dm-space-3) 0 0;
+  color: var(--dm-color-overdue);
+  font-size: var(--dm-font-size-md);
+  font-weight: 600;
+}
+
+.auth-link {
+  margin-top: var(--dm-space-5);
+  font-size: var(--dm-font-size-md);
+  text-align: center;
+}

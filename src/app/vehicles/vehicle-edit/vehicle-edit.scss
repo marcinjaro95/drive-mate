@@ -1,37 +1,10 @@
-mat-form-field {
-  display: block;
-  width: 100%;
-  margin-bottom: var(--space-sm);
-}
-
-h2 {
-  margin-top: 0;
-  margin-bottom: var(--space-md);
+.vin-actions {
+  margin-bottom: var(--dm-space-4);
 }
 
 .form-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-
-.form-error {
-  color: var(--mat-sys-error);
-  font-size: var(--text-sm);
-}
-
-.page-nav {
-  margin-bottom: var(--space-md);
-
-  a {
-    color: var(--mat-sys-primary);
-    text-decoration: none;
-  }
-}
-
-.spinner-container {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-lg);
+  gap: var(--dm-space-4);
+  margin-top: var(--dm-space-4);
 }

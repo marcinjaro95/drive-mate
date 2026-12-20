@@ -1,0 +1,33 @@
+.page-header {
+  background: var(--dm-gradient-header);
+  color: var(--dm-color-on-gradient);
+  padding: var(--dm-space-5) var(--dm-space-5) var(--dm-space-7);
+  border-radius: 0 0 var(--dm-radius-xl) var(--dm-radius-xl);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--dm-space-3);
+  color: inherit;
+  font-size: var(--dm-font-size-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dm-space-4);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--dm-font-size-xl);
+  font-weight: 800;
+}
+
+p {
+  margin: var(--dm-space-1) 0 0;
+  font-size: var(--dm-font-size-md);
+}

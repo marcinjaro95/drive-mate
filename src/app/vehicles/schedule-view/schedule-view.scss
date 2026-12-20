@@ -1,113 +1,56 @@
-.skeleton-bar {
-  background: linear-gradient(
-    90deg,
-    var(--color-skeleton-base) 25%,
-    var(--color-skeleton-shine) 50%,
-    var(--color-skeleton-base) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  height: 14px;
-  border-radius: var(--border-radius-sm);
-  margin-bottom: var(--space-sm);
-
-  &.short {
-    width: 60%;
-  }
-}
-
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-.back-link {
-  margin-bottom: var(--space-md);
-}
-
-.vehicle-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-md);
-
-  h2 {
-    margin: 0 0 var(--space-xs);
-  }
-
-  p {
-    margin: 0;
-  }
+.vehicle-actions {
+  margin: var(--dm-space-4) 0;
+  font-size: var(--dm-font-size-md);
 }
 
 .schedule-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  margin-top: var(--space-md);
+  gap: var(--dm-space-4);
 }
 
-.urgency-chip {
-  margin-left: auto;
+.schedule-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dm-space-3);
+
+  h2 {
+    margin: 0;
+    font-size: var(--dm-font-size-lg);
+  }
 }
 
-.chip-overdue {
-  background-color: var(--color-overdue) !important;
-  color: var(--color-overdue-text) !important;
+.due {
+  margin: var(--dm-space-2) 0 var(--dm-space-1);
+  font-size: var(--dm-font-size-md);
+  font-weight: 600;
 }
 
-.chip-due-soon {
-  background-color: var(--color-due-soon) !important;
-  color: var(--color-due-soon-text) !important;
+small {
+  display: block;
+  font-size: var(--dm-font-size-sm);
 }
 
-.chip-upcoming {
-  background-color: var(--color-upcoming) !important;
-  color: var(--color-upcoming-text) !important;
+.mark-done {
+  margin-top: var(--dm-space-4);
 }
 
 .mark-done-form {
-  padding-top: var(--space-md);
-
-  mat-form-field {
-    display: block;
-    width: 100%;
-  }
-
-  .save-error {
-    color: var(--color-overdue);
-    font-size: var(--text-sm);
-    margin: var(--space-xs) 0 var(--space-sm);
-  }
+  padding-top: var(--dm-space-4);
 }
 
 .mark-done-actions {
   display: flex;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
+  gap: var(--dm-space-3);
 }
 
 .saved-label {
-  padding: 0 8px;
-  font-size: 14px;
-  color: var(--mat-sys-primary);
+  margin: var(--dm-space-4) 0 0;
+  color: var(--dm-color-ok);
+  font-weight: 700;
 }
 
-.regen-prompt,
-.mileage-warning {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  margin-top: var(--space-md);
-  border-radius: var(--border-radius-sm);
-}
-
-.regen-prompt {
-  background-color: var(--color-regen-bg);
-}
-
-.mileage-warning {
-  background-color: var(--color-warning-bg);
+.error-card p {
+  margin-top: 0;
 }

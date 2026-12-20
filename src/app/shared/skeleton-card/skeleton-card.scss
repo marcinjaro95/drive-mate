@@ -1,0 +1,11 @@
+.line {
+  --background-rgb: var(--ion-text-color-rgb);
+  height: 14px;
+  margin: 0 0 var(--dm-space-2);
+  border-radius: var(--dm-radius-sm);
+
+  &.short {
+    width: 60%;
+    margin-bottom: 0;
+  }
+}

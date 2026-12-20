@@ -1,0 +1,24 @@
+<div
+  class="confirm-modal"
+  role="alertdialog"
+  aria-labelledby="confirm-modal-title"
+  aria-describedby="confirm-modal-message"
+>
+  <h2 id="confirm-modal-title">{{ data.title }}</h2>
+  <p id="confirm-modal-message">{{ data.message }}</p>
+  @if (error()) {
+    <p class="confirm-error" role="alert">{{ error() }}</p>
+  }
+  <div class="confirm-actions">
+    <ion-button class="dm-neutral" fill="outline" [disabled]="isDeleting()" (click)="cancel()">
+      Cancel
+    </ion-button>
+    <ion-button color="danger" fill="outline" [disabled]="isDeleting()" (click)="confirm()">
+      @if (isDeleting()) {
+        <ion-spinner name="crescent" />
+      } @else {
+        {{ data.confirmLabel ?? 'Delete' }}
+      }
+    </ion-button>
+  </div>
+</div>

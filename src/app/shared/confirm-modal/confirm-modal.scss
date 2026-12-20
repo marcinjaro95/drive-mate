@@ -1,0 +1,27 @@
+.confirm-modal {
+  padding: var(--dm-space-5);
+}
+
+h2 {
+  margin: 0 0 var(--dm-space-3);
+  font-size: var(--dm-font-size-lg);
+  font-weight: 800;
+}
+
+p {
+  margin: 0;
+  font-size: var(--dm-font-size-md);
+}
+
+.confirm-error {
+  margin-top: var(--dm-space-3);
+  color: var(--dm-color-overdue);
+  font-weight: 600;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--dm-space-2);
+  margin-top: var(--dm-space-5);
+}

@@ -1,0 +1,34 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--dm-space-2);
+  padding: var(--dm-space-3) var(--dm-space-4);
+  border: 1px solid var(--dm-color-card-border);
+  border-radius: var(--dm-radius-md);
+  background: var(--dm-color-surface);
+  color: var(--dm-color-text);
+  font-size: var(--dm-font-size-md);
+}
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-warning {
+  border-color: var(--dm-color-due-soon);
+}
+
+.banner-error {
+  border-color: var(--dm-color-overdue);
+}
+
+.banner-info {
+  border-color: var(--dm-color-primary);
+}
+
+.banner-dismiss {
+  flex: none;
+  width: var(--dm-control-height);
+  --padding-start: 0;
+  --padding-end: 0;
+}

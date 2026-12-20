@@ -1,0 +1,107 @@
+// Global building blocks shared by migrated screens. Uses --dm-* tokens only.
+
+.dm-card {
+  background: var(--dm-color-surface);
+  border: 1px solid var(--dm-color-card-border);
+  border-radius: var(--dm-radius-lg);
+  padding: var(--dm-space-4);
+}
+
+// Every button is 44px tall, radius 12, label 15px bold (see Penpot Button components).
+ion-button {
+  white-space: nowrap;
+  --box-shadow: none;
+  --border-radius: var(--dm-radius-md);
+  min-height: var(--dm-control-height);
+  font-size: var(--dm-font-size-base);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button[fill='outline'] {
+  --border-width: 1px;
+}
+
+// Neutral (black/white) outline button, e.g. Cancel, Edit, Sign out.
+ion-button.dm-neutral {
+  --color: var(--dm-color-text);
+  --border-color: var(--dm-color-border);
+}
+
+// Confirm dialog (ion-modal) sizing and card-like surface.
+ion-modal.dm-confirm-modal {
+  --width: min(92vw, 400px);
+  --height: auto;
+  --border-radius: 24px;
+  --background: var(--dm-color-surface);
+}
+
+ion-modal.dm-confirm-modal::part(content) {
+  border: 1px solid var(--dm-color-card-border);
+}
+
+// Form controls: label sits above (see app-field), control is a 52px outlined box.
+ion-input.dm-field,
+ion-select.dm-field,
+ion-textarea.dm-field {
+  --highlight-color-valid: var(--dm-color-border);
+  --highlight-color-focused: var(--dm-color-primary);
+  --highlight-color-invalid: var(--dm-color-overdue);
+  --background: var(--dm-color-surface);
+  --color: var(--dm-color-text);
+  --placeholder-color: var(--dm-color-text);
+  --placeholder-opacity: 0.6;
+  --padding-start: var(--dm-space-4);
+  --padding-end: var(--dm-space-4);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--dm-color-border);
+  --border-radius: var(--dm-radius-md);
+  font-size: var(--dm-font-size-base);
+}
+
+ion-input.dm-field,
+ion-select.dm-field {
+  min-height: var(--dm-field-height);
+}
+
+ion-textarea.dm-field {
+  --padding-top: var(--dm-space-3);
+  --padding-bottom: var(--dm-space-3);
+}
+
+ion-input.dm-field.ion-touched.ion-invalid,
+ion-select.dm-field.ion-touched.ion-invalid,
+ion-textarea.dm-field.ion-touched.ion-invalid {
+  --border-color: var(--dm-color-overdue);
+}
+
+// Read-only value (e.g. VIN on the edit screen): dashed outline, not dimmed.
+ion-input.dm-field-locked {
+  --border-style: dashed;
+  opacity: 1;
+}
+
+ion-toast.dm-toast {
+  --background: var(--dm-color-surface);
+  --color: var(--dm-color-text);
+  --border-color: var(--dm-color-card-border);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-radius: var(--dm-radius-md);
+}
+
+// Outline button placed on the gradient header.
+ion-button.dm-on-gradient {
+  --color: var(--dm-color-on-gradient);
+  --border-color: var(--dm-color-on-gradient);
+}
+
+// Ionic sets its own radius on the outline fill; match the 12px design radius.
+ion-input.dm-field.input-fill-outline,
+ion-select.dm-field.select-fill-outline,
+ion-textarea.dm-field.textarea-fill-outline {
+  --border-color: var(--dm-color-border);
+  --border-radius: var(--dm-radius-md);
+}

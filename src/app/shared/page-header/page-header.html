@@ -1,0 +1,16 @@
+<header class="page-header">
+  @if (backLabel() && backLink()) {
+    <a class="back-link" [routerLink]="backLink()">← {{ backLabel() }}</a>
+  }
+  <div class="page-header-row">
+    <div class="page-header-text">
+      <h1>{{ title() }}</h1>
+      @if (subtitle()) {
+        <p>{{ subtitle() }}</p>
+      }
+    </div>
+    <div class="page-header-actions">
+      <ng-content select="[headerActions]" />
+    </div>
+  </div>
+</header>

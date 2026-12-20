@@ -1,136 +1,134 @@
 # Test Plan
 
-> Phased test rollout for this project. Strategy is frozen at the top
-> (§1–§5); cookbook patterns at the bottom (§6) fill in as phases ship.
-> Read before writing any new test.
+> Strategia wdrożenia testów w fazach dla tego projektu. Strategia jest zamrożona na górze
+> (§1–§5); wzorce cookbook na dole (§6) uzupełniają się w miarę wysyłania kolejnych faz.
+> Przeczytaj przed napisaniem jakiegokolwiek nowego testu.
 >
-> Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
+> Odświeżenie: uruchom ponownie `/10x-test-plan --refresh`, gdy nieaktualne (patrz §8).
 >
-> Last updated: 2026-06-21 (Phase 4 marked complete; Context7 note updated; §6.5 e2e cookbook added)
+> Ostatnia aktualizacja: 2026-06-21 (Faza 4 oznaczona jako ukończona; nota o Context7 zaktualizowana; dodano cookbook e2e §6.5)
 
 ---
 
 ## 1. Strategy
 
-Tests follow three non-negotiable principles for this project:
+Testy w tym projekcie trzymają się trzech nienegocjowalnych zasad:
 
-1. **Cost × signal.** The cheapest test that gives a real signal for the
-   risk wins. Do not promote to e2e because e2e "feels safer." Do not put a
-   vision model on top of a deterministic visual diff that already catches
-   the regression.
-2. **User concerns are first-class evidence.** Risks anchored in "the
-   team is worried about X, and the failure would surface somewhere in
-   <area>" carry the same weight as PRD lines or hot-spot data.
-3. **Risks are scenarios, not code locations.** This plan documents _what
-   could fail_ and _why we believe it's likely_ — drawn from documents,
-   interview, and codebase _signal_ (churn, structure, test base). It does
-   NOT claim to know which line owns the failure. That knowledge is
-   produced by `/10x-research` during each rollout phase. If the plan and
-   research disagree about where the failure lives, research is the
-   ground truth.
+1. **Koszt × sygnał.** Wygrywa najtańszy test, który daje realny sygnał dla danego
+   ryzyka. Nie awansuj do e2e tylko dlatego, że e2e "wydaje się bezpieczniejsze". Nie
+   stawiaj modelu wizyjnego na deterministycznym diffie wizualnym, który już łapie regresję.
+2. **Obawy zespołu są pełnoprawnym dowodem.** Ryzyka zakotwiczone w "zespół martwi się
+   o X, a awaria ujawniłaby się gdzieś w obszarze <area>" mają taką samą wagę jak
+   zapisy z PRD czy dane hot-spot.
+3. **Ryzyka to scenariusze, nie lokalizacje w kodzie.** Ten plan dokumentuje _co może
+   zawieść_ i _dlaczego sądzimy, że jest to prawdopodobne_ — na podstawie dokumentów,
+   rozmów i sygnału z kodu (częstość zmian, struktura, baza testów). NIE twierdzi, że
+   wie, która linia odpowiada za awarię. Tę wiedzę wytwarza `/10x-research` podczas
+   każdej fazy wdrożenia. Jeśli plan i badania są niezgodne co do tego, gdzie leży
+   awaria, badania są źródłem prawdy.
 
-Hot-spot scope used for likelihood weighting: `src/app/` (38 commits/30d).
+Zakres hot-spot użyty do ważenia prawdopodobieństwa: `src/app/` (38 commitów/30 dni).
 
 ---
 
 ## 2. Risk Map
 
-The top failure scenarios this project must protect against, ordered by
-risk = impact × likelihood. Risks are failure scenarios in user / business
-terms, not test names. The Source column cites the _evidence that surfaced
-this risk_ — never a specific file as "where the failure lives" (that is
-research's job, see §1 principle #3).
+Czołowe scenariusze awarii, przed którymi ten projekt musi się chronić, uporządkowane
+według ryzyka = wpływ × prawdopodobieństwo. Ryzyka to scenariusze awarii w kategoriach
+użytkownika/biznesu, nie nazwy testów. Kolumna Source cytuje _dowód, który ujawnił to
+ryzyko_ — nigdy konkretny plik jako "miejsce, gdzie leży awaria" (to zadanie badań,
+patrz §1 zasada #3).
 
-| #   | Risk (failure scenario)                                                                                                                                           | Impact | Likelihood | Source (evidence — not anchor)                                                                                                                  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | AI schedule generation receives invalid or unexpected LLM response → app crashes or shows a broken/empty state with no useful feedback                            | High   | High       | PRD §FR-005; interview Q1, Q3; hot-spot dir `src/app/vehicles/schedule-view` (27 commits/30d)                                                   |
-| 2   | Source attribution guardrail bypassed — at least one AI-generated maintenance item without a traceable source renders in the schedule view                        | High   | High       | PRD §Guardrails ("AI hallucinating intervals is worse than showing nothing"); PRD §FR-005; interview Q1, Q4                                     |
-| 3   | Unauthenticated visitor accesses a protected route — auth guard is absent or fails silently                                                                       | High   | Medium     | PRD §Access Control ("all routes gated behind auth"); interview Q4; hot-spot dirs `src/app/auth/login` + `src/app/auth/signup` (9 commits/30d)  |
-| 4   | RLS policies do not enforce per-user row ownership at the database — one user can read another user's vehicles or service records                                 | High   | Medium     | PRD §Guardrails ("single data-isolation bug kills trust permanently"); AGENTS.md hard rule; interview Q4; RLS only tested via client-side mocks |
-| 5   | Schedule regeneration triggered for a vehicle the current user does not own — application-layer ownership check missing, AI proxy called for unauthorized vehicle | High   | Low        | PRD §Access Control; AGENTS.md "Data isolation is non-negotiable"; hot-spot dir `src/app/vehicles/schedule-view` (27 commits/30d)               |
+| #   | Risk (failure scenario)                                                                                                                                                                   | Impact | Likelihood | Source (evidence — not anchor)                                                                                                                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Generowanie harmonogramu AI otrzymuje nieprawidłową lub nieoczekiwaną odpowiedź LLM → aplikacja się wywraca albo pokazuje zepsuty/pusty stan bez użytecznej informacji zwrotnej           | High   | High       | PRD §FR-005; wywiad Q1, Q3; katalog hot-spot `src/app/vehicles/schedule-view` (27 commitów/30 dni)                                                                      |
+| 2   | Guardrail atrybucji źródła pominięty — co najmniej jedna wygenerowana przez AI pozycja harmonogramu bez możliwego do prześledzenia źródła renderuje się w widoku harmonogramu             | High   | High       | PRD §Guardrails ("halucynacje AI co do interwałów są gorsze niż brak informacji"); PRD §FR-005; wywiad Q1, Q4                                                           |
+| 3   | Niezalogowany odwiedzający uzyskuje dostęp do chronionej trasy — guard uwierzytelniania jest nieobecny lub cicho zawodzi                                                                  | High   | Medium     | PRD §Access Control ("wszystkie trasy zabezpieczone uwierzytelnianiem"); wywiad Q4; katalogi hot-spot `src/app/auth/login` + `src/app/auth/signup` (9 commitów/30 dni)  |
+| 4   | Polityki RLS nie egzekwują własności wiersza per użytkownik na poziomie bazy danych — jeden użytkownik może odczytać samochody lub rekordy serwisowe innego użytkownika                   | High   | Medium     | PRD §Guardrails ("pojedynczy błąd izolacji danych trwale niszczy zaufanie"); hard rule z AGENTS.md; wywiad Q4; RLS testowane dotąd tylko przez mocki po stronie klienta |
+| 5   | Regeneracja harmonogramu wywołana dla pojazdu, którego nie posiada bieżący użytkownik — brak sprawdzenia własności na poziomie aplikacji, proxy AI wywołane dla nieautoryzowanego pojazdu | High   | Low        | PRD §Access Control; AGENTS.md "izolacja danych jest nienegocjowalna"; katalog hot-spot `src/app/vehicles/schedule-view` (27 commitów/30 dni)                           |
 
 ### Risk Response Guidance
 
-| Risk | What would prove protection                                                                                                                                                                                   | Must challenge                                                                                                                                                                                                        | Context `/10x-research` must ground                                                                                                                                                          | Likely cheapest layer                                                                                                                | Anti-pattern to avoid                                                                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #1   | App surfaces a clear error state (not blank, not crash) when the AI proxy returns non-2xx, malformed JSON, or valid JSON with wrong schema shape; user can navigate away                                      | "The existing `rejects.toThrow()` test proves the generation flow is protected" — it covers HTTP 500 and bad JSON parse only; schema mismatches and partial responses are not covered                                 | What does `schedule-view` render when `AiScheduleService` throws? Is there an error signal in the component's state?                                                                         | unit (extend AI schedule service spec) + component (verify schedule-view renders error state on throw)                               | Testing only the service-level throw without verifying what the user actually sees on screen                                                                   |
-| #2   | Schedule view never renders an item where `source` is empty, null, undefined, or whitespace-only, across all LLM response shapes                                                                              | "The existing source filter tests prove the guardrail" — they cover empty string and missing property; null and whitespace-only are untested; no end-to-end path through component verified                           | What is the exact source-filter predicate? Does it cover null and whitespace-only strings? Are there template paths that bypass it?                                                          | unit (add null/whitespace-only cases to existing spec) + component (verify template never renders items with falsy `source`)         | Implementation mirror — asserting the filter returns what the current code already returns, rather than asserting no sourceless item is ever shown to the user |
-| #3   | Direct navigation to `/dashboard`, `/vehicles/:id`, and any other protected path redirects an unauthenticated visitor to sign-in; the redirect does not flash the protected page during the `isLoading` state | "A guard function exists in the code so it works" — existence does not prove it is applied to every route in `app.routes.ts` or that it handles the pre-initialization loading state correctly                        | Which routes have the guard applied? Does the guard handle `isLoading`/`initialized` without briefly rendering the protected page?                                                           | unit/integration (Angular TestBed with router — test guard redirects unauthenticated navigation and allows authenticated navigation) | Testing the guard function in isolation without verifying it is wired to every protected route                                                                 |
-| #4   | A Supabase query issued with User A's session cannot return rows owned by User B for `vehicles` or `service_records` — SELECT, INSERT, UPDATE, and DELETE are all covered                                     | "The mock tests prove ownership enforcement" — mocks assert `.eq('user_id', ...)` is called on the client; they do not prove RLS policies fire at the DB; a missing or misconfigured policy passes all existing tests | What do the current RLS policy definitions look like in the migration files? Do they cover all four operations for both tables? Can a local Supabase instance be used for integration tests? | integration against local Supabase — two test user sessions, cross-user queries rejected at the DB level                             | Continued reliance on mock-builder assertions that only verify client-side call patterns, not actual database enforcement                                      |
-| #5   | A request to regenerate the schedule for a vehicle not owned by the current user is rejected at the application layer before the AI proxy is called                                                           | "RLS prevents the DB write anyway" — without an app-layer check, a malicious user can still trigger a costly AI proxy call for another user's vehicle even if the DB write is eventually rejected                     | Does `AiScheduleService.generateAndSave` verify vehicle ownership before calling the AI proxy? Does `ScheduleViewComponent` pass vehicle IDs from the route without ownership verification?  | unit (verify ownership check exists before AI proxy call)                                                                            | Testing only the DB rejection path (RLS) without testing whether the app layer prevents the unnecessary AI proxy call                                          |
+| Risk | What would prove protection                                                                                                                                                                                                 | Must challenge                                                                                                                                                                                                                                                          | Context `/10x-research` must ground                                                                                                                                                        | Likely cheapest layer                                                                                                                                     | Anti-pattern to avoid                                                                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1   | Aplikacja pokazuje czytelny stan błędu (nie pustą stronę, nie awarię), gdy proxy AI zwróci status inny niż 2xx, zepsuty JSON, albo poprawny JSON o błędnym kształcie schematu; użytkownik może nawigować dalej              | "Istniejący test `rejects.toThrow()` dowodzi, że przepływ generowania jest chroniony" — pokrywa tylko HTTP 500 i błąd parsowania JSON; niedopasowania schematu i częściowe odpowiedzi są niepokryte                                                                     | Co renderuje `schedule-view`, gdy `AiScheduleService` rzuca wyjątek? Czy istnieje sygnał błędu w stanie komponentu?                                                                        | unit (rozszerzyć spec serwisu AI schedule) + component (zweryfikować, że schedule-view renderuje stan błędu przy rzuconym wyjątku)                        | Testowanie wyłącznie rzucania wyjątku na poziomie serwisu bez weryfikacji, co użytkownik faktycznie widzi na ekranie                                                        |
+| #2   | Widok harmonogramu nigdy nie renderuje pozycji, gdzie `source` jest puste, null, undefined lub składa się wyłącznie z białych znaków, dla wszystkich kształtów odpowiedzi LLM                                               | "Istniejące testy filtra źródła dowodzą guardrail" — pokrywają pusty string i brak właściwości; null i wyłącznie białe znaki są niepokryte; brak zweryfikowanej ścieżki end-to-end przez komponent                                                                      | Jaki jest dokładny predykat filtra źródła? Czy pokrywa null i ciągi wyłącznie z białych znaków? Czy są ścieżki w szablonie, które go omijają?                                              | unit (dodać przypadki null/same białe znaki do istniejącego spec) + component (zweryfikować, że szablon nigdy nie renderuje pozycji z fałszywym `source`) | Lustrzane odbicie implementacji — asercja, że filtr zwraca to, co obecny kod już zwraca, zamiast asercji, że żadna pozycja bez źródła nigdy nie jest pokazana użytkownikowi |
+| #3   | Bezpośrednia nawigacja do `/dashboard`, `/vehicles/:id` i dowolnej innej chronionej ścieżki przekierowuje niezalogowanego odwiedzającego do logowania; przekierowanie nie "miga" chronioną stroną podczas stanu `isLoading` | "Funkcja guard istnieje w kodzie, więc działa" — samo istnienie nie dowodzi, że jest zastosowana do każdej trasy w `app.routes.ts` ani że poprawnie obsługuje stan ładowania przed inicjalizacją                                                                        | Które trasy mają zastosowany guard? Czy guard obsługuje `isLoading`/`initialized` bez chwilowego wyrenderowania chronionej strony?                                                         | unit/integration (Angular TestBed z routerem — przetestować, że guard przekierowuje niezalogowaną nawigację i przepuszcza uwierzytelnioną)                | Testowanie funkcji guard w izolacji bez weryfikacji, że jest podłączona do każdej chronionej trasy                                                                          |
+| #4   | Zapytanie Supabase wydane z sesją użytkownika A nie może zwrócić wierszy należących do użytkownika B dla `vehicles` ani `service_records` — pokryte SELECT, INSERT, UPDATE i DELETE                                         | "Testy z mockami dowodzą egzekwowania własności" — mocki asertują, że `.eq('user_id', ...)` zostało wywołane na kliencie; nie dowodzą, że polityki RLS faktycznie działają w bazie; brakująca lub błędnie skonfigurowana polityka przechodzi wszystkie istniejące testy | Jak wyglądają obecne definicje polityk RLS w plikach migracji? Czy pokrywają wszystkie cztery operacje dla obu tabel? Czy można użyć lokalnej instancji Supabase do testów integracyjnych? | integration na lokalnym Supabase — dwie sesje testowych użytkowników, zapytania między użytkownikami odrzucane na poziomie bazy                           | Dalsze poleganie na asercjach mock-buildera, które weryfikują tylko wzorce wywołań po stronie klienta, a nie faktyczne egzekwowanie w bazie danych                          |
+| #5   | Żądanie regeneracji harmonogramu dla pojazdu nienależącego do bieżącego użytkownika jest odrzucane na poziomie aplikacji, zanim zostanie wywołane proxy AI                                                                  | "RLS i tak zapobiegnie zapisowi do bazy" — bez sprawdzenia na poziomie aplikacji złośliwy użytkownik może nadal wywołać kosztowne wywołanie proxy AI dla cudzego pojazdu, nawet jeśli zapis do bazy zostanie ostatecznie odrzucony                                      | Czy `AiScheduleService.generateAndSave` weryfikuje własność pojazdu przed wywołaniem proxy AI? Czy `ScheduleViewComponent` przekazuje ID pojazdów z trasy bez weryfikacji własności?       | unit (zweryfikować, że sprawdzenie własności istnieje przed wywołaniem proxy AI)                                                                          | Testowanie wyłącznie ścieżki odrzucenia przez bazę (RLS) bez testowania, czy warstwa aplikacji zapobiega zbędnemu wywołaniu proxy AI                                        |
 
 ---
 
 ## 3. Phased Rollout
 
-Each row is a discrete rollout phase that will open its own change folder
-via `/10x-new`. Status moves left-to-right through the values below; the
-orchestrator updates Status as artifacts appear on disk.
+Każdy wiersz to osobna faza wdrożenia, która otworzy własny folder zmiany przez
+`/10x-new`. Status przesuwa się od lewej do prawej przez wartości poniżej;
+orkiestrator aktualizuje Status, gdy artefakty pojawiają się na dysku.
 
-| #   | Phase name                   | Goal (one line)                                                                                                                                     | Risks covered | Test types                                                | Status   | Change folder                      |
-| --- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------- | -------- | ---------------------------------- |
-| 1   | AI schedule flow hardening   | Prove the core generation loop is resilient to malformed responses and always enforces source attribution                                           | #1, #2        | unit + component                                          | complete | testing-ai-schedule-hardening      |
-| 2   | Auth & ownership enforcement | Verify route guard covers all protected routes; verify RLS enforces per-user isolation at the DB; verify app-layer ownership on schedule generation | #3, #4, #5    | Angular router integration + Supabase integration (local) | complete | testing-auth-ownership-enforcement |
-| 3   | CI test gate                 | Wire `npm test` to run on every PR so the floor from Phases 1+2 cannot regress silently                                                             | cross-cutting | CI gate                                                   | complete | testing-ci-test-gate               |
-| 4   | E2E critical user journey    | Prove the full new-user flow (sign-up → add vehicle → AI schedule renders with visible source attribution) works against a Cloudflare Pages preview | #1, #2, #3    | Playwright e2e (staging + real Supabase)                  | complete | testing-e2e-critical-journey       |
+| #   | Phase name                   | Goal (one line)                                                                                                                                                                                                  | Risks covered | Test types                                                | Status   | Change folder                      |
+| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------- | -------- | ---------------------------------- |
+| 1   | AI schedule flow hardening   | Udowodnić, że kluczowa pętla generowania jest odporna na zniekształcone odpowiedzi i zawsze egzekwuje atrybucję źródła                                                                                           | #1, #2        | unit + component                                          | complete | testing-ai-schedule-hardening      |
+| 2   | Auth & ownership enforcement | Zweryfikować, że route guard pokrywa wszystkie chronione trasy; że RLS egzekwuje izolację per użytkownik na poziomie bazy; że istnieje sprawdzenie własności na poziomie aplikacji przy generowaniu harmonogramu | #3, #4, #5    | Angular router integration + Supabase integration (local) | complete | testing-auth-ownership-enforcement |
+| 3   | CI test gate                 | Podłączyć `npm test` tak, by uruchamiał się przy każdym PR, żeby poziom osiągnięty w Fazach 1+2 nie mógł się cicho cofnąć                                                                                        | cross-cutting | CI gate                                                   | complete | testing-ci-test-gate               |
+| 4   | E2E critical user journey    | Udowodnić, że pełny przepływ nowego użytkownika (rejestracja → dodanie pojazdu → wyrenderowanie harmonogramu AI z widoczną atrybucją źródła) działa na podglądzie Cloudflare Pages                               | #1, #2, #3    | Playwright e2e (staging + real Supabase)                  | complete | testing-e2e-critical-journey       |
 
 ---
 
 ## 4. Stack
 
-The classic test base for this project. AI-native tools carry a `checked:`
-date so future readers can see which lines need re-verification.
-Recommendations below are grounded in local manifests/configs plus the MCP
-tools actually exposed in the current session.
+Klasyczna baza testowa dla tego projektu. Narzędzia AI-native mają datę `checked:`,
+żeby przyszli czytelnicy widzieli, które linie wymagają ponownej weryfikacji.
+Rekomendacje poniżej są oparte na lokalnych manifestach/konfiguracjach oraz
+narzędziach MCP faktycznie udostępnionych w bieżącej sesji.
 
-| Layer                      | Tool                                         | Version  | Notes                                                                                 |
-| -------------------------- | -------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
-| unit + component           | Vitest (via Angular builder)                 | ^4.1.8   | Runner: `npm test`; Angular TestBed for component tests                               |
-| Supabase integration       | `@supabase/supabase-js` + local Supabase CLI | ^2.107.0 | `supabase start` for local DB; two test user sessions for cross-user RLS verification |
-| Angular router integration | Angular TestBed + `provideRouter`            | ^21.0.0  | Route guard testing; no separate e2e runner needed                                    |
-| e2e                        | Playwright                                   | latest   | Phase 4 only; targets Cloudflare Pages preview + real Supabase project (staging)      |
-| AI-native                  | none                                         | —        | No Playwright MCP or vision review in scope for this rollout                          |
+| Layer                      | Tool                                         | Version  | Notes                                                                                                         |
+| -------------------------- | -------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| unit + component           | Vitest (via Angular builder)                 | ^4.1.8   | Runner: `npm test`; Angular TestBed dla testów komponentów                                                    |
+| Supabase integration       | `@supabase/supabase-js` + local Supabase CLI | ^2.107.0 | `supabase start` dla lokalnej bazy; dwie sesje testowych użytkowników do weryfikacji RLS między użytkownikami |
+| Angular router integration | Angular TestBed + `provideRouter`            | ^21.0.0  | Testowanie route guard; nie wymaga osobnego runnera e2e                                                       |
+| e2e                        | Playwright                                   | latest   | Tylko Faza 4; celuje w podgląd Cloudflare Pages + prawdziwy projekt Supabase (staging)                        |
+| AI-native                  | none                                         | —        | Brak Playwright MCP ani przeglądu wizyjnego w zakresie tego wdrożenia                                         |
 
-**Stack grounding tools (current session):**
+**Narzędzia bazowe do gruntowania stacku (bieżąca sesja):**
 
-- Docs: Context7 (`mcp__context7__query-docs`) — available; use in `/10x-research` phases to verify Angular TestBed APIs, Playwright locator patterns, and Supabase client API shapes; checked: 2026-06-21
-- Search: Exa.ai (`mcp__exa__web_search_exa`) — available; use in `/10x-research` phases to verify Supabase RLS testing patterns and Angular router guard test setup; checked: 2026-06-21
-- Runtime/browser: none — no Playwright MCP in session; Phase 4 e2e suite runs via CLI (`npm run test:e2e`), not via MCP; checked: 2026-06-21
-- Provider/platform: Linear MCP available — issue-creation relevance for quality gate tracking; no Supabase MCP in session; checked: 2026-06-21
+- Docs: Context7 (`mcp__context7__query-docs`) — dostępne; używać w fazach `/10x-research` do weryfikacji API Angular TestBed, wzorców lokatorów Playwright i kształtów API klienta Supabase; checked: 2026-06-21
+- Search: Exa.ai (`mcp__exa__web_search_exa`) — dostępne; używać w fazach `/10x-research` do weryfikacji wzorców testowania RLS w Supabase i konfiguracji testów guard route'ów Angulara; checked: 2026-06-21
+- Runtime/browser: brak — brak Playwright MCP w sesji; zestaw e2e Fazy 4 działa przez CLI (`npm run test:e2e`), nie przez MCP; checked: 2026-06-21
+- Provider/platform: dostępny Linear MCP — przydatność do tworzenia issue dla śledzenia bramek jakości; brak Supabase MCP w sesji; checked: 2026-06-21
 
 ---
 
 ## 5. Quality Gates
 
-The full set of gates that must pass before a change reaches production.
-"Required after §3 Phase N" means the gate is enforced once that rollout
-phase lands; before that, the gate is planned.
+Pełny zestaw bramek, które muszą przejść, zanim zmiana trafi na produkcję.
+"Wymagane po §3 Faza N" oznacza, że bramka jest egzekwowana, gdy ta faza wdrożenia
+zostanie ukończona; wcześniej jest zaplanowana.
 
-| Gate                             | Where              | Required?                          | Catches                                                       |
-| -------------------------------- | ------------------ | ---------------------------------- | ------------------------------------------------------------- |
-| lint + typecheck                 | local + CI         | required                           | syntactic / type drift                                        |
-| unit + component                 | local + CI         | required after §3 Phase 1          | logic regressions in AI schedule flow and source attribution  |
-| Supabase integration             | local              | required after §3 Phase 2          | RLS misconfiguration and cross-user data isolation failures   |
-| Angular router integration       | local + CI         | required after §3 Phase 2          | auth guard missing from routes or broken during loading state |
-| CI test runner gate (`npm test`) | CI on PR           | required after §3 Phase 3          | any regression across the whole suite                         |
-| e2e                              | —                  | not in scope — see §7              | —                                                             |
-| post-edit hook                   | local (agent loop) | recommended (configure separately) | regressions at edit time; not a rollout phase deliverable     |
+| Gate                             | Where              | Required?                          | Catches                                                                       |
+| -------------------------------- | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------- |
+| lint + typecheck                 | local + CI         | required                           | dryf składniowy / typów                                                       |
+| unit + component                 | local + CI         | required after §3 Phase 1          | regresje logiki w przepływie harmonogramu AI i atrybucji źródła               |
+| Supabase integration             | local              | required after §3 Phase 2          | błędna konfiguracja RLS i awarie izolacji danych między użytkownikami         |
+| Angular router integration       | local + CI         | required after §3 Phase 2          | brak guard uwierzytelniania na trasie lub jego awaria podczas stanu ładowania |
+| CI test runner gate (`npm test`) | CI on PR           | required after §3 Phase 3          | dowolna regresja w całym zestawie testów                                      |
+| e2e                              | —                  | not in scope — see §7              | —                                                                             |
+| post-edit hook                   | local (agent loop) | recommended (configure separately) | regresje w momencie edycji; nie jest deliverable fazy wdrożenia               |
 
 ---
 
 ## 6. Cookbook Patterns
 
-How to add new tests in this project. Each sub-section is filled in once
-the relevant rollout phase ships; before that, the sub-section reads
+Jak dodawać nowe testy w tym projekcie. Każda podsekcja jest uzupełniana, gdy
+odpowiednia faza wdrożenia zostanie wysłana; wcześniej podsekcja brzmi
 "TBD — see §3 Phase N."
 
 ### 6.1 Adding a unit or component test
 
 **Service unit tests** (`src/app/core/ai-schedule/ai-schedule.service.spec.ts`)
 
-Extend the existing `describe('AiScheduleService', ...)` block. Use the
-`vi.stubGlobal('fetch', ...)` + `makeEnvelope()` helpers that are already in
-the file. For a guard path (throws on bad shape):
+Rozszerz istniejący blok `describe('AiScheduleService', ...)`. Użyj helperów
+`vi.stubGlobal('fetch', ...)` + `makeEnvelope()`, które są już w pliku. Dla ścieżki
+guard (rzuca wyjątek przy złym kształcie):
 
 ```ts
 it('rejects when <shape>', async () => {
@@ -143,7 +141,7 @@ it('rejects when <shape>', async () => {
 });
 ```
 
-For a filter path (bad item is dropped):
+Dla ścieżki filtra (zła pozycja jest odrzucana):
 
 ```ts
 it('drops item when <condition>', async () => {
@@ -156,10 +154,10 @@ it('drops item when <condition>', async () => {
 
 **Component tests** (`src/app/vehicles/schedule-view/schedule-view.spec.ts`)
 
-The file uses **two sibling describe blocks**:
+Plik używa **dwóch sąsiadujących bloków describe**:
 
-- `describe('ScheduleViewComponent — delete flow', ...)` — existing tests; `detectChanges()` is called in `beforeEach` and tests operate synchronously.
-- `describe('ScheduleViewComponent — generation flow', ...)` — async generation tests; `detectChanges()` is **not** called in `beforeEach`. Each test configures the `generateAndSave` spy, then triggers the async path with:
+- `describe('ScheduleViewComponent — delete flow', ...)` — istniejące testy; `detectChanges()` jest wywoływane w `beforeEach`, a testy działają synchronicznie.
+- `describe('ScheduleViewComponent — generation flow', ...)` — asynchroniczne testy generowania; `detectChanges()` **nie** jest wywoływane w `beforeEach`. Każdy test konfiguruje spy `generateAndSave`, a następnie wyzwala ścieżkę asynchroniczną przez:
 
   ```ts
   fixture.detectChanges(); // triggers ngOnInit
@@ -167,8 +165,8 @@ The file uses **two sibling describe blocks**:
   fixture.detectChanges(); // flushes signal changes to the DOM
   ```
 
-For intermediate/synchronous states (e.g. `isGenerating` skeleton), do **not**
-trigger `ngOnInit`. Mutate the signal directly and call `detectChanges()` once:
+Dla stanów pośrednich/synchronicznych (np. szkielet `isGenerating`), **nie**
+wyzwalaj `ngOnInit`. Zmień sygnał bezpośrednio i wywołaj `detectChanges()` raz:
 
 ```ts
 component.isGenerating.set(true);
@@ -176,17 +174,17 @@ fixture.detectChanges();
 expect(fixture.nativeElement.querySelector('.skeleton-container')).not.toBeNull();
 ```
 
-The generation-flow `beforeEach` provides: `provideRouter([])`,
-`provideAnimationsAsync()`, an `ActivatedRoute` stub with
-`{ snapshot: { params: { id: 'v1' } } }`, a `VehicleService` mock returning
-`makeVehicle({ ai_schedule: null })` (forces generation), and an
-`AiScheduleService` mock with `generateAndSave: generateAndSaveSpy`.
+`beforeEach` dla przepływu generowania dostarcza: `provideRouter([])`,
+`provideAnimationsAsync()`, stub `ActivatedRoute` z
+`{ snapshot: { params: { id: 'v1' } } }`, mock `VehicleService` zwracający
+`makeVehicle({ ai_schedule: null })` (wymusza generowanie) oraz mock
+`AiScheduleService` z `generateAndSave: generateAndSaveSpy`.
 
 ### 6.2 Adding an Angular router / guard integration test
 
-**File**: `src/app/core/auth/auth.guard.spec.ts` — extend the existing `describe('authGuard', ...)` block.
+**File**: `src/app/core/auth/auth.guard.spec.ts` — rozszerz istniejący blok `describe('authGuard', ...)`.
 
-**Setup** — provide the real route config and a minimal `AuthService` fake, with initial navigation disabled so each test controls navigation explicitly:
+**Setup** — dostarcz prawdziwą konfigurację tras i minimalny fake `AuthService`, z wyłączoną nawigacją początkową, by każdy test sam kontrolował nawigację:
 
 ```ts
 import { TestBed } from '@angular/core/testing';
@@ -212,13 +210,13 @@ function setupGuardTest(opts: { initialized: Promise<void>; authenticated: boole
 }
 ```
 
-**Why `provideRouter(routes)`** (not a test-only stub): using the real route config means the test verifies the guard is actually wired to protected routes — a stub would pass even if the guard were removed from `app.routes.ts`.
+**Dlaczego `provideRouter(routes)`** (nie stub tylko-testowy): użycie prawdziwej konfiguracji tras oznacza, że test weryfikuje, że guard jest faktycznie podłączony do chronionych tras — stub przeszedłby nawet gdyby guard został usunięty z `app.routes.ts`.
 
-**Why `withDisabledInitialNavigation()`**: prevents Angular from triggering an automatic navigation to `'/'` when the TestBed is set up. Without this, the first navigation in a pending-`initialized` test might conflict with an in-flight initial navigation to the root route.
+**Dlaczego `withDisabledInitialNavigation()`**: zapobiega automatycznej nawigacji Angulara do `'/'` przy konfiguracji TestBed. Bez tego pierwsza nawigacja w teście z oczekującym `initialized` mogłaby kolidować z trwającą nawigacją początkową do trasy głównej.
 
-**Fake `AuthService` shape**: the guard only uses two properties — `initialized: Promise<void>` and `isAuthenticated: Signal<boolean>`. The fake needs only those two; other `AuthService` members are not required.
+**Kształt fake `AuthService`**: guard używa tylko dwóch właściwości — `initialized: Promise<void>` i `isAuthenticated: Signal<boolean>`. Fake potrzebuje tylko ich; pozostałe elementy `AuthService` nie są wymagane.
 
-**Assertion pattern** — always assert `router.url`, never the rendered component:
+**Wzorzec asercji** — zawsze asertuj `router.url`, nigdy wyrenderowany komponent:
 
 ```ts
 // Unauthenticated redirect
@@ -230,9 +228,9 @@ await router.navigateByUrl('/dashboard');
 expect(router.url).toBe('/dashboard');
 ```
 
-`router.url` is reliable regardless of whether lazy-loaded components instantiate successfully. For `loadComponent` routes, the guard fires before the dynamic `import()` — so the unauthenticated test never triggers lazy loading at all.
+`router.url` jest niezawodne niezależnie od tego, czy komponenty ładowane leniwie instancjonują się poprawnie. Dla tras `loadComponent` guard uruchamia się, zanim zadziała dynamiczny `import()` — więc niezalogowany test nigdy w ogóle nie wyzwala leniwego ładowania.
 
-**Testing pre-init suspension** (guard awaits `auth.initialized`):
+**Testowanie zawieszenia przed inicjalizacją** (guard czeka na `auth.initialized`):
 
 ```ts
 let resolveInit!: () => void;
@@ -249,15 +247,15 @@ await nav;
 expect(router.url).toBe('/login');
 ```
 
-This works because the `await router.navigateByUrl(...)` call is not awaited before the `expect` — JavaScript is synchronous between microtasks, so `router.url` is checked before any pending Promise callbacks can run.
+Działa to dlatego, że wywołanie `await router.navigateByUrl(...)` nie jest oczekiwane przed `expect` — JavaScript jest synchroniczny między mikrozadaniami, więc `router.url` jest sprawdzane, zanim jakiekolwiek oczekujące callbacki Promise zdążą się wykonać.
 
 ### 6.3 Adding a Supabase RLS integration test
 
-**File**: `tests/integration/rls.spec.ts` — extend existing `describe` blocks or add a new one.
+**File**: `tests/integration/rls.spec.ts` — rozszerz istniejące bloki `describe` lub dodaj nowy.
 
-**Run command**: `npm run test:integration` (requires `npm run supabase:start` first).
+**Run command**: `npm run test:integration` (wymaga wcześniejszego `npm run supabase:start`).
 
-**One-time setup** — create `.env.test.local` in the repo root (gitignored by `.env.*.local`):
+**Jednorazowa konfiguracja** — utwórz `.env.test.local` w katalogu głównym repo (zignorowane przez `.env.*.local`):
 
 ```
 SUPABASE_URL=http://127.0.0.1:54321
@@ -265,18 +263,18 @@ SUPABASE_ANON_KEY=<anon key from `supabase status`>
 SUPABASE_SERVICE_ROLE_KEY=<service_role key from `supabase status`>
 ```
 
-Vitest loads this file automatically (mode `test` → `.env.test.local`) via `vitest.integration.config.ts`.
+Vitest wczytuje ten plik automatycznie (tryb `test` → `.env.test.local`) przez `vitest.integration.config.ts`.
 
-**Client distinction** — this is the critical rule:
+**Rozróżnienie klientów** — to krytyczna zasada:
 
-| Client               | Key used                                          | RLS enforced? | Use for                                              |
-| -------------------- | ------------------------------------------------- | ------------- | ---------------------------------------------------- |
-| `serviceClient`      | `SUPABASE_SERVICE_ROLE_KEY`                       | **No**        | `beforeAll`/`afterAll` provisioning and cleanup only |
-| `clientA`, `clientB` | `SUPABASE_ANON_KEY` + user JWT in `Authorization` | **Yes**       | All assertion queries                                |
+| Client               | Key used                                                | RLS enforced? | Use for                                                  |
+| -------------------- | ------------------------------------------------------- | ------------- | -------------------------------------------------------- |
+| `serviceClient`      | `SUPABASE_SERVICE_ROLE_KEY`                             | **No**        | tylko provisioning i sprzątanie w `beforeAll`/`afterAll` |
+| `clientA`, `clientB` | `SUPABASE_ANON_KEY` + JWT użytkownika w `Authorization` | **Yes**       | wszystkie zapytania asertujące                           |
 
-Never use `serviceClient` for the assertion queries — it bypasses RLS and would make every test pass regardless of policy state.
+Nigdy nie używaj `serviceClient` do zapytań asertujących — omija RLS i sprawiłby, że każdy test przechodziłby niezależnie od stanu polityk.
 
-**`beforeAll` provisioning pattern**:
+**Wzorzec provisioningu w `beforeAll`**:
 
 ```ts
 // 1. Service-role client for admin operations
@@ -311,7 +309,7 @@ const clientA = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 ```
 
-**Assertion patterns**:
+**Wzorce asercji**:
 
 ```ts
 // Cross-user SELECT — RLS USING clause silently filters the row out
@@ -335,27 +333,27 @@ const { error } = await clientA.from('vehicles').insert({ user_id: userA.id, ...
 expect(error).toBeNull();
 ```
 
-**`afterAll` cleanup** — use `serviceClient` to delete test rows by `user_id`, then delete the test users:
+**Sprzątanie w `afterAll`** — użyj `serviceClient`, by usunąć testowe wiersze po `user_id`, a następnie usuń testowych użytkowników:
 
 ```ts
 await serviceClient.from('vehicles').delete().eq('user_id', userAId);
 await serviceClient.auth.admin.deleteUser(userAId);
 ```
 
-`service_records.vehicle_id` has `ON DELETE CASCADE` — deleting a vehicle also removes its records.
+`service_records.vehicle_id` ma `ON DELETE CASCADE` — usunięcie pojazdu usuwa też jego rekordy.
 
-**Config file** (`vitest.integration.config.ts`) uses `loadEnv('test', cwd, '')` from Vite to load `.env.test.local` and passes the result to `test.env`, making vars available in `process.env` for node-environment workers. Do not extend or merge with the Angular builder's config — integration tests must run in isolation via `npm run test:integration`, not `npm test`.
+**Plik konfiguracyjny** (`vitest.integration.config.ts`) używa `loadEnv('test', cwd, '')` z Vite, by wczytać `.env.test.local` i przekazać wynik do `test.env`, udostępniając zmienne w `process.env` dla workerów w środowisku node. Nie rozszerzaj ani nie scalaj z konfiguracją buildera Angulara — testy integracyjne muszą działać w izolacji przez `npm run test:integration`, nie przez `npm test`.
 
 ### 6.4 Adding a test for a new AI schedule response shape
 
 **File**: `src/app/core/ai-schedule/ai-schedule.service.spec.ts`
-**Block**: extend the existing `describe('AiScheduleService', ...)`.
+**Block**: rozszerz istniejący `describe('AiScheduleService', ...)`.
 
-Two categories of shape variation:
+Dwie kategorie wariantów kształtu:
 
-**Envelope-level** (the outer object returned by `fetch`): the inner content
-is irrelevant because the guard fires before parsing. Stub `fetch` with the
-raw shape and assert the guard's throw message:
+**Na poziomie envelope** (zewnętrzny obiekt zwracany przez `fetch`): wewnętrzna
+treść jest nieistotna, bo guard uruchamia się przed parsowaniem. Podstaw `fetch`
+surowym kształtem i asertuj komunikat rzucanego wyjątku przez guard:
 
 ```ts
 it('rejects when choices is <shape>', async () => {
@@ -368,12 +366,13 @@ it('rejects when choices is <shape>', async () => {
 });
 ```
 
-Use this for: `choices: null`, `choices: []` (empty), `choices: undefined`,
-or any future OpenRouter envelope variation that breaks the `choices[0]` path.
+Użyj tego dla: `choices: null`, `choices: []` (pusty), `choices: undefined`,
+lub dowolnego przyszłego wariantu envelope OpenRouter, który psuje ścieżkę `choices[0]`.
 
-**Inner-content** (the JSON parsed from `choices[0].message.content`): the
-envelope is valid; the items payload is malformed. Use `makeEnvelope()` to
-produce a valid outer envelope and pass the bad items value as its argument:
+**Na poziomie treści wewnętrznej** (JSON sparsowany z `choices[0].message.content`):
+envelope jest poprawny; payload z pozycjami jest zniekształcony. Użyj
+`makeEnvelope()`, by wyprodukować poprawny zewnętrzny envelope, i przekaż złą
+wartość `items` jako jej argument:
 
 ```ts
 it('rejects when items is <shape>', async () => {
@@ -384,12 +383,11 @@ it('rejects when items is <shape>', async () => {
 });
 ```
 
-Use this for: `items: null`, `items: {}`, `items: 'string'`, or any future
-schema where `items` is present but not an array.
+Użyj tego dla: `items: null`, `items: {}`, `items: 'string'`, lub dowolnego
+przyszłego schematu, w którym `items` jest obecne, ale nie jest tablicą.
 
-**Filter paths** (valid envelope + valid items, but individual items have bad
-fields): pair the bad item with a `makeItem()` fallback and assert the
-survivor:
+**Ścieżki filtra** (poprawny envelope + poprawne items, ale pojedyncze pozycje
+mają złe pola): sparuj złą pozycję z fallbackiem `makeItem()` i asertuj ocalałą:
 
 ```ts
 it('drops item with <bad field>', async () => {
@@ -399,15 +397,16 @@ it('drops item with <bad field>', async () => {
 });
 ```
 
-Use this for: `source: null`, `source: '   '`, `urgency: 'unknown'`, or any
-future field the service's filter predicate guards against.
+Użyj tego dla: `source: null`, `source: '   '`, `urgency: 'unknown'`, lub
+dowolnego przyszłego pola, przed którym broni predykat filtra serwisu.
 
 ### 6.5 Adding a Playwright e2e test
 
-**Directory**: `e2e/` — all specs that match `*.spec.ts` (except `seed.spec.ts`, which is excluded by
-`playwright.config.ts`). The config runs Chromium only; `baseURL` comes from `PLAYWRIGHT_BASE_URL`.
+**Directory**: `e2e/` — wszystkie specy pasujące do `*.spec.ts` (poza `seed.spec.ts`,
+wykluczonym przez `playwright.config.ts`). Konfiguracja uruchamia tylko Chromium;
+`baseURL` pochodzi z `PLAYWRIGHT_BASE_URL`.
 
-**Run command**: `npm run test:e2e` (requires `.env.e2e.local` at repo root):
+**Run command**: `npm run test:e2e` (wymaga `.env.e2e.local` w katalogu głównym repo):
 
 ```
 PLAYWRIGHT_BASE_URL=https://<preview-url>.pages.dev
@@ -417,11 +416,12 @@ E2E_USER_EMAIL=e2e-test@example.com
 E2E_USER_PASSWORD=<test user password>
 ```
 
-The test user must already exist in the Supabase project (create via dashboard or admin API
-one-time setup). Each test cleans up its own vehicles via a service-role client in `afterEach` —
-never leave rows from a failed test; the next run starts clean.
+Testowy użytkownik musi już istnieć w projekcie Supabase (utworzyć przez dashboard
+lub admin API, jednorazowo). Każdy test sprząta własne pojazdy przez klienta
+service-role w `afterEach` — nigdy nie zostawiaj wierszy po nieudanym teście;
+kolejne uruchomienie zaczyna się czysto.
 
-**Stub `/api/ai` for determinism** (required for any test that triggers AI schedule generation):
+**Podstaw `/api/ai` dla determinizmu** (wymagane dla każdego testu wyzwalającego generowanie harmonogramu AI):
 
 ```ts
 await page.route('**/api/ai', (route) =>
@@ -435,10 +435,11 @@ await page.route('**/api/ai', (route) =>
 );
 ```
 
-Register the stub BEFORE the navigation that would trigger the request. This keeps the test
-deterministic regardless of LLM availability, rate limits, or Worker deployment state.
+Zarejestruj podstawienie PRZED nawigacją, która wywołałaby żądanie. To utrzymuje
+test deterministycznym niezależnie od dostępności LLM, limitów zapytań czy stanu
+wdrożenia Workera.
 
-**Locator conventions** (from `e2e/critical-journey.spec.ts`):
+**Konwencje lokatorów** (z `e2e/critical-journey.spec.ts`):
 
 ```ts
 // Prefer accessible locators
@@ -454,7 +455,7 @@ page.getByTestId('schedule-item-source');
 await page.waitForURL(/\/dashboard\/vehicles\/.+/); // wait for URL, not a timeout
 ```
 
-**Cleanup pattern** (copy from `critical-journey.spec.ts`):
+**Wzorzec sprzątania** (skopiuj z `critical-journey.spec.ts`):
 
 ```ts
 test.afterEach(async () => {
@@ -467,34 +468,35 @@ test.afterEach(async () => {
 });
 ```
 
-**When to add an e2e test vs. an integration test**: add e2e only when the scenario requires a
-real browser rendering cycle (Angular Material overlays, router navigation visible to the user,
-Supabase RPC across the actual auth boundary). If the behaviour can be verified via
-Angular TestBed or a Supabase integration test, prefer those — they run without a live deployment.
+**Kiedy dodać test e2e, a kiedy integracyjny**: dodawaj e2e tylko wtedy, gdy
+scenariusz wymaga prawdziwego cyklu renderowania w przeglądarce (nakładki Angular
+Material, nawigacja routera widoczna dla użytkownika, RPC Supabase przez
+faktyczną granicę auth). Jeśli zachowanie da się zweryfikować przez Angular
+TestBed lub test integracyjny Supabase, preferuj je — działają bez żywego wdrożenia.
 
 ---
 
 ## 7. What We Deliberately Don't Test
 
-Exclusions agreed during the rollout (Phase 2 interview, Q5). Future
-contributors should respect these unless the underlying assumption changes.
+Wyłączenia uzgodnione podczas wdrożenia (wywiad Fazy 2, Q5). Przyszli
+współtwórcy powinni je respektować, chyba że leżące u ich podstaw założenie się zmieni.
 
-- **Visual look-and-feel** — no snapshot or pixel-diff tests for component appearance. Re-evaluate if the product introduces a paid design system with contractual visual requirements. (Source: Phase 2 interview Q5.)
-- **Configuration files** — no tests that verify wrangler.toml, angular.json, or tsconfig are correct. These are validated implicitly by a successful build. Re-evaluate if multi-environment config divergence causes a production incident. (Source: Phase 2 interview Q5.)
-- **End-to-end (Playwright/Cypress)** — restricted to the Phase 4 critical-journey test, which shipped 2026-06-21 (`e2e/critical-journey.spec.ts`). It covers one flow: sign-up → add vehicle → AI schedule renders with attribution, against a Cloudflare Pages preview. All other flows remain at the integration ceiling. Add new e2e tests only for flows with no integration-level equivalent — see §6.5 for the "when to add e2e vs. integration" decision rule. (Source: Phase 2 interview Q5; re-evaluated 2026-06-21.)
-- **VIN lookup flow (S-03)** — blocked on an unresolved external API; excluded until the API provider is confirmed. (Source: roadmap, S-03 status: blocked.)
+- **Wygląd wizualny** — brak testów snapshot ani pixel-diff dla wyglądu komponentów. Ponownie ocenić, jeśli produkt wprowadzi płatny design system z kontraktowymi wymaganiami wizualnymi. (Source: wywiad Fazy 2 Q5.)
+- **Pliki konfiguracyjne** — brak testów weryfikujących poprawność wrangler.toml, angular.json czy tsconfig. Są one niejawnie walidowane przez udany build. Ponownie ocenić, jeśli rozjazd konfiguracji wieloœrodowiskowej spowoduje incydent produkcyjny. (Source: wywiad Fazy 2 Q5.)
+- **End-to-end (Playwright/Cypress)** — ograniczone do testu critical-journey Fazy 4, wysłanego 2026-06-21 (`e2e/critical-journey.spec.ts`). Pokrywa jeden przepływ: rejestracja → dodanie pojazdu → wyrenderowanie harmonogramu AI z atrybucją, na podglądzie Cloudflare Pages. Wszystkie inne przepływy pozostają na poziomie testów integracyjnych. Dodawać nowe testy e2e tylko dla przepływów bez odpowiednika na poziomie integracyjnym — patrz §6.5 dla reguły decyzyjnej "e2e kontra integracyjny". (Source: wywiad Fazy 2 Q5; ponownie ocenione 2026-06-21.)
+- **Przepływ wyszukiwania VIN (S-03)** — zablokowany przez nierozwiązane zewnętrzne API; wykluczony do czasu potwierdzenia dostawcy API. (Source: roadmap, S-03 status: blocked.)
 
 ---
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-06-21
-- Stack versions last verified: 2026-06-21
-- AI-native tool references last verified: 2026-06-21
+- Strategia (§1–§5) ostatnio przejrzana: 2026-06-21
+- Wersje stacku ostatnio zweryfikowane: 2026-06-21
+- Referencje narzędzi AI-native ostatnio zweryfikowane: 2026-06-21
 
-Refresh (`/10x-test-plan --refresh`) when:
+Odśwież (`/10x-test-plan --refresh`), gdy:
 
-- a new top-3 risk surfaces from the roadmap or archive,
-- a recommended tool's `checked:` date is older than three months,
-- the project's tech stack changes (new framework, new test runner),
-- §7 negative-space no longer matches what the team believes.
+- nowe top-3 ryzyko wyłoni się z roadmapy lub archiwum,
+- data `checked:` rekomendowanego narzędzia jest starsza niż trzy miesiące,
+- stack technologiczny projektu się zmieni (nowy framework, nowy test runner),
+- §7 negatywny zakres przestaje odpowiadać temu, w co wierzy zespół.

@@ -1,16 +1,24 @@
 import { Component, signal, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
+import { IonButton, IonContent, IonInput } from '@ionic/angular';
+import { AuthLayoutComponent } from '../../shared/auth-layout/auth-layout';
+import { FieldComponent } from '../../shared/field/field';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, RouterModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterModule,
+    IonButton,
+    IonContent,
+    IonInput,
+    AuthLayoutComponent,
+    FieldComponent,
+  ],
   templateUrl: './login.html',
-  styleUrl: './login.scss',
+  styleUrl: '../auth.scss',
 })
 export class LoginComponent {
   private readonly auth = inject(AuthService);

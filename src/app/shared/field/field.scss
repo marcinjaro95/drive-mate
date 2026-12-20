@@ -1,0 +1,21 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--dm-space-4);
+}
+
+.field-label {
+  margin-bottom: var(--dm-space-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field-message {
+  margin: var(--dm-space-2) 0 0;
+  font-size: var(--dm-font-size-sm);
+  font-weight: 500;
+}
+
+.field-error {
+  color: var(--dm-color-overdue);
+}

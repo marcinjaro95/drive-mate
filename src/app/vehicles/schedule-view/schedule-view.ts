@@ -2,17 +2,16 @@ import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import { AiScheduleService } from '../../core/ai-schedule/ai-schedule.service';
-import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { IonButton, IonInput, IonTextarea } from '@ionic/angular';
+import { NotificationService } from '../../core/notification/notification.service';
+import { BannerComponent } from '../../shared/banner/banner';
+import { ConfirmModalService } from '../../shared/confirm-modal/confirm-modal';
+import { FieldComponent } from '../../shared/field/field';
+import { PageHeaderComponent } from '../../shared/page-header/page-header';
+import { SkeletonCardComponent } from '../../shared/skeleton-card/skeleton-card';
+import { StatusBadgeComponent } from '../../shared/status-badge/status-badge';
 import { ServiceRecordService } from '../../core/service-records/service-record.service';
 import type { Vehicle } from '../../core/models/vehicle.model';
 import type { ScheduleItem } from '../../core/models/schedule-item.model';
@@ -22,16 +21,16 @@ import type { ServiceRecord } from '../../core/models/service-record.model';
   selector: 'app-schedule-view',
   imports: [
     DecimalPipe,
-    MatCardModule,
-    MatChipsModule,
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatInputModule,
     ReactiveFormsModule,
-    MatDialogModule,
-    MatSnackBarModule,
     RouterModule,
+    IonButton,
+    IonInput,
+    IonTextarea,
+    BannerComponent,
+    FieldComponent,
+    PageHeaderComponent,
+    SkeletonCardComponent,
+    StatusBadgeComponent,
   ],
   templateUrl: './schedule-view.html',
   styleUrl: './schedule-view.scss',
@@ -43,8 +42,8 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly confirmModal = inject(ConfirmModalService);
+  private readonly notifications = inject(NotificationService);
 
   private abortController: AbortController | null = null;
 
@@ -142,14 +141,12 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
     const v = this.vehicle();
     if (!v) return;
     this.abortController?.abort();
-    this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        title: `Delete ${v.year} ${v.make} ${v.model}`,
-        message: `Deleting this car will also permanently remove all its service records. This cannot be undone.`,
-        onConfirm: async () => {
-          await this.vehicleService.deleteVehicle(v.id);
-          await this.router.navigate(['/dashboard']);
-        },
+    void this.confirmModal.open({
+      title: `Delete ${v.year} ${v.make} ${v.model}`,
+      message: `Deleting this car will also permanently remove all its service records. This cannot be undone.`,
+      onConfirm: async () => {
+        await this.vehicleService.deleteVehicle(v.id);
+        await this.router.navigate(['/dashboard']);
       },
     });
   }
@@ -188,6 +185,7 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
           service_date: service_date!,
           mileage: mileage!,
           notes: notes || null,
+          cost: null,
         });
       } catch (err: unknown) {
         this.saveError.set(err instanceof Error ? err.message : 'Failed to save record');
@@ -208,15 +206,13 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
 
       this.expandedItem.set(null);
       this.savedItems.update((s) => new Set([...s, item.id]));
-      this.dialog.open(ConfirmDialogComponent, {
-        data: {
-          title: 'Regenerate schedule?',
-          message:
-            'Service recorded. The AI schedule may be outdated — regenerate now to reflect the latest service history.',
-          confirmLabel: 'Regenerate',
-          onConfirm: async () => {
-            await this.generateSchedule();
-          },
+      void this.confirmModal.open({
+        title: 'Regenerate schedule?',
+        message:
+          'Service recorded. The AI schedule may be outdated — regenerate now to reflect the latest service history.',
+        confirmLabel: 'Regenerate',
+        onConfirm: async () => {
+          await this.generateSchedule();
         },
       });
     } finally {
@@ -224,17 +220,11 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  urgencyClass(urgency: string): string {
-    return 'urgency-chip chip-' + urgency.replace('_', '-');
-  }
-
   private notifyServiceRecordsUnavailable(err: unknown): void {
     console.warn('Service records unavailable — schedule will be generated without history', err);
     this.serviceRecordsUnavailable.set(true);
-    this.snackBar.open(
+    void this.notifications.show(
       'Schedule generated without service history — some intervals may be approximate.',
-      undefined,
-      { duration: 5000 },
     );
   }
 

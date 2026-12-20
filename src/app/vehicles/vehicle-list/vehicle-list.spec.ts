@@ -1,7 +1,7 @@
+import { provideIonicAngular } from '@ionic/angular';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { MatDialog } from '@angular/material/dialog';
+import { ConfirmModalService } from '../../shared/confirm-modal/confirm-modal';
 import { VehicleListComponent } from './vehicle-list';
 import { VehicleService } from '../../core/vehicles/vehicle.service';
 import type { Vehicle } from '../../core/models/vehicle.model';
@@ -36,7 +36,7 @@ describe('VehicleListComponent — delete flow', () => {
     TestBed.configureTestingModule({
       imports: [VehicleListComponent],
       providers: [
-        provideAnimationsAsync(),
+        provideIonicAngular(),
         provideRouter([]),
         {
           provide: VehicleService,
@@ -48,7 +48,9 @@ describe('VehicleListComponent — delete flow', () => {
       ],
     });
     TestBed.overrideComponent(VehicleListComponent, {
-      set: { providers: [{ provide: MatDialog, useValue: { open: dialogOpenSpy } }] },
+      set: {
+        providers: [{ provide: ConfirmModalService, useValue: { open: dialogOpenSpy } }],
+      },
     });
     await TestBed.compileComponents();
 
@@ -59,16 +61,16 @@ describe('VehicleListComponent — delete flow', () => {
   it('opens dialog with data.title containing the vehicle make and model', () => {
     component.deleteCar(new MouseEvent('click'), vehicle);
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    expect(config.data.title).toContain('Toyota');
-    expect(config.data.title).toContain('Yaris');
+    const [config] = dialogOpenSpy.mock.calls[0];
+    expect(config.title).toContain('Toyota');
+    expect(config.title).toContain('Yaris');
   });
 
   it('onConfirm calls deleteVehicle with the vehicle id', async () => {
     component.deleteCar(new MouseEvent('click'), vehicle);
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    await config.data.onConfirm();
+    const [config] = dialogOpenSpy.mock.calls[0];
+    await config.onConfirm();
 
     expect(deleteVehicleSpy).toHaveBeenCalledWith('v1');
   });
@@ -77,8 +79,8 @@ describe('VehicleListComponent — delete flow', () => {
     component.vehicles.set([vehicle]);
     component.deleteCar(new MouseEvent('click'), vehicle);
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    await config.data.onConfirm();
+    const [config] = dialogOpenSpy.mock.calls[0];
+    await config.onConfirm();
 
     expect(component.vehicles()).not.toContainEqual(vehicle);
   });
@@ -89,7 +91,7 @@ describe('VehicleListComponent — delete flow', () => {
 
     component.deleteCar(new MouseEvent('click'), vehicle);
 
-    const [, config] = dialogOpenSpy.mock.calls[0];
-    await expect(config.data.onConfirm()).rejects.toThrow('delete failed');
+    const [config] = dialogOpenSpy.mock.calls[0];
+    await expect(config.onConfirm()).rejects.toThrow('delete failed');
   });
 });
