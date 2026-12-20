@@ -1,0 +1,152 @@
+// DriveMate design tokens (source of truth: Penpot file "DriveMate – design").
+// Light values live on :root, dark values on .ion-palette-dark (class set on <html> by ThemeService).
+// Component styles must use the --dm-* tokens; --ion-* variables map Ionic components onto them.
+
+:root {
+  // Typography
+  --dm-font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --dm-font-size-sm: 12px;
+  --dm-font-size-md: 14px;
+  --dm-font-size-base: 15px;
+  --dm-font-size-lg: 17px;
+  --dm-font-size-xl: 24px;
+  --dm-font-size-2xl: 28px;
+
+  // Radius
+  --dm-radius-sm: 8px;
+  --dm-radius-md: 12px; // fields, buttons
+  --dm-radius-lg: 20px; // cards
+  --dm-radius-xl: 28px; // header, nav pill
+  --dm-radius-pill: 999px;
+
+  // Spacing
+  --dm-space-1: 4px;
+  --dm-space-2: 8px;
+  --dm-space-3: 12px;
+  --dm-space-4: 16px;
+  --dm-space-5: 24px;
+  --dm-space-6: 32px;
+  --dm-space-7: 48px;
+
+  // Sizing
+  --dm-control-height: 44px; // all buttons
+  --dm-field-height: 52px;
+  --dm-content-max-width: 720px;
+  --dm-sidebar-width: 240px;
+
+  // Color (light)
+  --dm-color-bg: #ffffff;
+  --dm-color-surface: #ffffff;
+  --dm-color-text: #12181f;
+  --dm-color-text-muted: #12181f; // no greys in text
+  --dm-color-border: #12181f; // fields, buttons, segments
+  --dm-color-card-border: #d9dee5; // cards, badges, bottom nav
+  --dm-color-primary: #0b6e75;
+  --dm-color-primary-hover: #095a60;
+  --dm-color-on-primary: #ffffff;
+  --dm-color-nav-active: #ddf3f4;
+  --dm-color-overdue: #c62828;
+  --dm-color-due-soon: #b45309;
+  --dm-color-ok: #2e7d32;
+  --dm-color-badge-bg: #ffffff;
+  --dm-color-badge-border: #d9dee5;
+
+  // Header gradient (variant B)
+  --dm-gradient-start: #0b6e75;
+  --dm-gradient-end: #3cc4ce;
+  --dm-gradient-header: linear-gradient(135deg, var(--dm-gradient-start), var(--dm-gradient-end));
+  --dm-color-on-gradient: #ffffff;
+
+  // Ionic mapping
+  --ion-font-family: var(--dm-font-family);
+  --ion-background-color: var(--dm-color-bg);
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: var(--dm-color-text);
+  --ion-text-color-rgb: 18, 24, 31;
+  --ion-border-color: var(--dm-color-card-border);
+  --ion-item-background: var(--dm-color-surface);
+  --ion-card-background: var(--dm-color-surface);
+  --ion-toolbar-background: transparent;
+  --ion-toolbar-color: var(--dm-color-on-gradient);
+
+  --ion-color-primary: #0b6e75;
+  --ion-color-primary-rgb: 11, 110, 117;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #095a60;
+  --ion-color-primary-tint: #2a8389;
+
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc6422;
+
+  --ion-color-success: #2e7d32;
+  --ion-color-success-rgb: 46, 125, 50;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #286e2c;
+  --ion-color-success-tint: #438a47;
+}
+
+.ion-palette-dark {
+  --dm-color-bg: #0e1217;
+  --dm-color-surface: #0e1217;
+  --dm-color-text: #eef2f6;
+  --dm-color-text-muted: #eef2f6;
+  --dm-color-border: #eef2f6;
+  --dm-color-card-border: #3a444f;
+  --dm-color-primary: #3cc4ce;
+  --dm-color-primary-hover: #66d3dc;
+  --dm-color-on-primary: #0e1217;
+  --dm-color-nav-active: #0f3a3e;
+  --dm-color-overdue: #ff6b6b;
+  --dm-color-due-soon: #f5a524;
+  --dm-color-ok: #5fcb6b;
+  --dm-color-badge-bg: #0e1217;
+  --dm-color-badge-border: #3a444f;
+
+  --dm-gradient-start: #0f4f57;
+  --dm-gradient-end: #0e1217;
+  --dm-color-on-gradient: #ffffff;
+
+  --ion-background-color-rgb: 14, 18, 23;
+  --ion-text-color-rgb: 238, 242, 246;
+
+  --ion-color-primary: #3cc4ce;
+  --ion-color-primary-rgb: 60, 196, 206;
+  --ion-color-primary-contrast: #0e1217;
+  --ion-color-primary-contrast-rgb: 14, 18, 23;
+  --ion-color-primary-shade: #35acb5;
+  --ion-color-primary-tint: #50c9d3;
+
+  --ion-color-danger: #ff6b6b;
+  --ion-color-danger-rgb: 255, 107, 107;
+  --ion-color-danger-contrast: #0e1217;
+  --ion-color-danger-contrast-rgb: 14, 18, 23;
+  --ion-color-danger-shade: #e06060;
+  --ion-color-danger-tint: #ff7c7c;
+
+  --ion-color-warning: #f5a524;
+  --ion-color-warning-rgb: 245, 165, 36;
+  --ion-color-warning-contrast: #0e1217;
+  --ion-color-warning-contrast-rgb: 14, 18, 23;
+  --ion-color-warning-shade: #d89120;
+  --ion-color-warning-tint: #f6ae3a;
+
+  --ion-color-success: #5fcb6b;
+  --ion-color-success-rgb: 95, 203, 107;
+  --ion-color-success-contrast: #0e1217;
+  --ion-color-success-contrast-rgb: 14, 18, 23;
+  --ion-color-success-shade: #54b35e;
+  --ion-color-success-tint: #6fd07a;
+}

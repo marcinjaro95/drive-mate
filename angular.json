@@ -51,7 +51,11 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "node_modules/@ionic/angular/css/core.css",
+              "src/theme/tokens.scss",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
