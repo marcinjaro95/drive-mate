@@ -6,8 +6,8 @@
 
 **Context**: src/app/core/ — AuthService vs VehicleService / ServiceRecordService
 
-**Problem**: AuthService.signIn/signUp return the error as a value (AuthError | null); data services throw on error. Callers using both must handle errors two different ways, which creates silent divergence that compounds over time.
+**Problem**: AuthService.signIn/signUp zwraca błąd jako wartość (AuthError | null); serwisy danych rzucają wyjątek przy błędzie. Osoby wywołujące oba muszą obsługiwać błędy na dwa różne sposoby, co tworzy ciche rozjeżdżanie się konwencji, które narasta z czasem.
 
-**Rule**: Data services (VehicleService, ServiceRecordService) throw on error; AuthService returns AuthError | null; components catch thrown errors and set Angular signals. Do not introduce a third pattern (silent swallow, promise chain, callback).
+**Rule**: Serwisy danych (VehicleService, ServiceRecordService) rzucają wyjątek przy błędzie; AuthService zwraca AuthError | null; komponenty łapią rzucone błędy i ustawiają sygnały Angulara. Nie wprowadzać trzeciego wzorca (ciche połykanie błędu, łańcuch promise'ów, callback).
 
-**Applies to**: Any new service added under src/app/core/ and any component under src/app/vehicles/ or src/app/shared/ that calls those services.
+**Applies to**: Każdy nowy serwis dodany pod src/app/core/ oraz każdy komponent pod src/app/vehicles/ lub src/app/shared/, który wywołuje te serwisy.

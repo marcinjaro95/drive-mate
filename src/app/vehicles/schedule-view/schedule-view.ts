@@ -185,6 +185,7 @@ export class ScheduleViewComponent implements OnInit, OnDestroy {
           service_date: service_date!,
           mileage: mileage!,
           notes: notes || null,
+          cost: null,
         });
       } catch (err: unknown) {
         this.saveError.set(err instanceof Error ? err.message : 'Failed to save record');

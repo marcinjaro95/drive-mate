@@ -15,6 +15,7 @@ const makeRecord = (overrides: Partial<ServiceRecord> = {}): ServiceRecord => ({
   label: 'Oil change',
   notes: null,
   schedule_item_id: null,
+  cost: null,
   created_at: '2026-06-04T00:00:00Z',
   updated_at: '2026-06-04T00:00:00Z',
   ...overrides,
@@ -68,9 +69,29 @@ describe('ServiceRecordService', () => {
         label: 'Oil change',
         notes: null,
         schedule_item_id: null,
+        cost: null,
       });
 
       const insertedPayload = builder.insert.mock.calls[0][0];
+      expect(insertedPayload.user_id).toBe('user-abc');
+    });
+
+    it.each([49.9, 0, null])('forwards cost %s to the insert payload unchanged', async (cost) => {
+      const builder = createMockBuilder({ data: makeRecord({ cost }), error: null });
+      mockFrom.mockReturnValue(builder);
+
+      await service.createServiceRecord({
+        vehicle_id: 'v1',
+        service_date: '2026-06-04',
+        mileage: 50000,
+        label: 'Oil change',
+        notes: null,
+        schedule_item_id: null,
+        cost,
+      });
+
+      const insertedPayload = builder.insert.mock.calls[0][0];
+      expect(insertedPayload.cost).toBe(cost);
       expect(insertedPayload.user_id).toBe('user-abc');
     });
 
@@ -85,6 +106,7 @@ describe('ServiceRecordService', () => {
         label: 'Oil change',
         notes: null,
         schedule_item_id: null,
+        cost: null,
       });
 
       expect(result).toEqual(record);
@@ -102,6 +124,7 @@ describe('ServiceRecordService', () => {
           label: 'Oil change',
           notes: null,
           schedule_item_id: null,
+          cost: null,
         }),
       ).rejects.toEqual(pgError);
     });
@@ -118,6 +141,7 @@ describe('ServiceRecordService', () => {
         label: 'Oil change',
         notes: null,
         schedule_item_id: null,
+        cost: null,
       });
 
       expect(result.mileage).toBe(0);
