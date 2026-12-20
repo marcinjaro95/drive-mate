@@ -91,7 +91,7 @@ test.describe('Critical user journey', () => {
 
     // Step 4: Open the ion-select popover and pick Gasoline.
     // Ionic renders the popover options (ion-radio) in an overlay appended to <body>.
-    await page.getByLabel('Fuel type').click();
+    await page.locator('ion-select').click();
     await page.locator('ion-select-popover ion-radio', { hasText: 'Gasoline' }).click();
     await expect(page.locator('ion-select-popover')).toBeHidden();
 

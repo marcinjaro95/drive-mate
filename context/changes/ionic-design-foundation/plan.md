@@ -132,3 +132,10 @@
 - [x] 3.4 Ekran logowania sprawdzony w przeglądarce (jasny/ciemny, mobile/desktop)
 - [ ] 3.5 Ekrany po zalogowaniu sprawdzone w przeglądarce (wymaga backendu Supabase)
 - [ ] 3.6 e2e `critical-journey` (selektor popovera `ion-select`) niezweryfikowany
+
+### Faza 4: Weryfikacja
+- [x] 4.1 e2e `critical-journey` przechodzi na lokalnym Supabase (select: klik w host `ion-select`, opcje `ion-select-popover ion-radio`); `seed.spec.ts` zaktualizowany
+- [x] 4.2 Ekrany po zalogowaniu sprawdzone w przeglądarce (jasny/ciemny, mobile/desktop); poprawki: brak zawijania tekstu w przyciskach, kolor stanu valid pól, link Edit car pod gradientem
+- [x] 4.3 Brak importów Material i kolorów hex w SCSS komponentów
+- [x] 4.4 Build, tsc, eslint, 101 testów jednostkowych: bez błędów
+- [ ] 4.5 Merge z `master` (konflikt w `schedule-view.ts` przez service-cost-entry)

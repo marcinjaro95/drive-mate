@@ -9,6 +9,7 @@
 
 // Every button is 44px tall, radius 12, label 15px bold (see Penpot Button components).
 ion-button {
+  white-space: nowrap;
   --box-shadow: none;
   --border-radius: var(--dm-radius-md);
   min-height: var(--dm-control-height);
@@ -44,6 +45,9 @@ ion-modal.dm-confirm-modal::part(content) {
 ion-input.dm-field,
 ion-select.dm-field,
 ion-textarea.dm-field {
+  --highlight-color-valid: var(--dm-color-border);
+  --highlight-color-focused: var(--dm-color-primary);
+  --highlight-color-invalid: var(--dm-color-overdue);
   --background: var(--dm-color-surface);
   --color: var(--dm-color-text);
   --placeholder-color: var(--dm-color-text);

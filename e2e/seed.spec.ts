@@ -42,7 +42,8 @@ test('north star: sign in → add car manually → AI schedule with sources', as
   await page.getByRole('textbox', { name: /model/i }).fill('Corolla');
   await page.getByRole('spinbutton', { name: /year|rok/i }).fill('2020');
   await page.getByRole('spinbutton', { name: /engine|pojemność/i }).fill('2.0');
-  await page.getByRole('combobox', { name: /fuel|paliwo/i }).selectOption('gasoline');
+  await page.locator('ion-select').click();
+  await page.locator('ion-select-popover ion-radio', { hasText: 'Gasoline' }).click();
 
   // 4. Wait for AI proxy response BEFORE clicking — Promise must exist before the request fires
   const aiResponsePromise = page.waitForResponse((r) => r.url().includes('/api/ai'));
