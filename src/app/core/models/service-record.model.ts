@@ -7,6 +7,7 @@ export interface ServiceRecord {
   label: string;
   notes: string | null;
   schedule_item_id: string | null;
+  cost: number | null;
   created_at: string;
   updated_at: string;
 }
