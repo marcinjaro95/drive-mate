@@ -41,13 +41,13 @@ Wrangler jest przypięty na `^4.94.0` w `devDependencies`.
 ### Scoring Matrix
 
 | Platform                       | CLI-first | Managed / Serverless | Agent-readable docs | Stable deploy API | MCP / Integration   | Total     |
-| ------------------------------- | ---------- | ---------------------- | --------------------- | -------------------- | ---------------------- | ----------- |
-| **Cloudflare Workers + Pages** | Pass       | Pass                    | Pass                   | Pass                   | Pass                     | **5 / 5** |
-| Vercel                          | Pass       | Pass                    | Pass                   | Pass                   | Partial (beta)           | 4½ / 5     |
-| Netlify                         | Partial    | Pass                    | Pass                   | Pass                   | Pass (GA)                | 4½ / 5     |
-| Railway                         | Partial    | Partial                 | Pass                   | Pass                   | Partial (beta)           | 3½ / 5     |
-| Render                          | Partial    | Pass                    | Partial                | Partial                | Pass (GA)                | 3½ / 5     |
-| Fly.io                          | Pass       | Partial                 | Partial                | Pass                   | Fail (experimental)      | 3 / 5      |
+| ------------------------------ | --------- | -------------------- | ------------------- | ----------------- | ------------------- | --------- |
+| **Cloudflare Workers + Pages** | Pass      | Pass                 | Pass                | Pass              | Pass                | **5 / 5** |
+| Vercel                         | Pass      | Pass                 | Pass                | Pass              | Partial (beta)      | 4½ / 5    |
+| Netlify                        | Partial   | Pass                 | Pass                | Pass              | Pass (GA)           | 4½ / 5    |
+| Railway                        | Partial   | Partial              | Pass                | Pass              | Partial (beta)      | 3½ / 5    |
+| Render                         | Partial   | Pass                 | Partial             | Partial           | Pass (GA)           | 3½ / 5    |
+| Fly.io                         | Pass      | Partial              | Partial             | Pass              | Fail (experimental) | 3 / 5     |
 
 Zastosowano korekty wag miękkich: znajomość Cloudflare (Q3) przełamuje remis z Vercel/Netlify. Brak wymogu połączeń trwałych (Q1) utrzymuje wszystkie platformy w grze. Preferencja jednoregionowa (Q4) oraz zewnętrzne Supabase + OpenRouter (Q5) są neutralne dla wszystkich kandydatów.
 
@@ -111,17 +111,17 @@ Cztery miesiące później duży bump wersji Wranglera zmienił format tokena uw
 
 ## Risk Register
 
-| Risk                                                                                | Source            | Likelihood | Impact | Status / Mitigation                                                                                                                      |
-| ------------------------------------------------------------------------------------ | -------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Agent używa `wrangler pages deploy` (komenda Pages) zamiast `wrangler deploy`         | Actual deviation      | H            | M        | **Mitigated**: projekt używa Workers Static Assets; poprawna komenda to `npx wrangler deploy`.                                              |
-| Źle skonfigurowana ścieżka wyjściowa Angulara (`dist/drive-mate` vs `dist/drive-mate/browser`) | Research finding      | H            | H        | **Mitigated**: `wrangler.toml` zapisuje na stałe `dist/drive-mate/browser` w `[assets] directory`.                                           |
-| Odpowiedzi OpenRouter przekraczają limit 6 MB ciała odpowiedzi Workers                | Unknown unknowns      | M            | H        | **Mitigated**: `handleAI` streamuje przez `upstream.body` (przejście ReadableStream), bez buforowania.                                       |
-| Worker kieruje ruch do brzegu użytkownika, nie regionu Supabase, dodając 150–200ms opóźnienia | Unknown unknowns      | H            | M        | **Mitigated**: `[placement] mode = "smart"` ustawione w `wrangler.toml`.                                                                      |
-| SDK OpenRouter używa API Node.js niedostępnych w runtime Workers                      | Devil's advocate      | M            | H        | **Mitigated**: proxy używa surowego `fetch` + bezpośrednio REST API OpenRouter, bez SDK.                                                      |
-| Duży bump wersji Wranglera psuje uwierzytelnianie CI                                  | Pre-mortem            | M            | M        | **Mitigated**: przypięte na `"wrangler": "^4.94.0"` w `devDependencies`; nie używać `@latest` w CI.                                           |
-| Brak kroku deploy w CI — wdrożenie produkcyjne jest ręczne                            | Actual gap            | H            | M        | **Open**: `.github/workflows/ci.yml` nie ma joba deploy. Trzeba dodać krok `npx wrangler deploy` z sekretem `CLOUDFLARE_API_TOKEN`.          |
-| CORS `ALLOWED_ORIGINS` zahardkodowane do domeny `workers.dev`                         | Actual gap            | L            | M        | **Open**: jeśli dodana zostanie własna domena, `functions/worker.ts:2` trzeba zaktualizować, by zawierał nowe origin.                        |
-| Brakujący lub wygasły klucz API AutoRef cicho psuje wyszukiwanie VIN                  | Operational           | M            | M        | `handleVin` zwraca `500`, gdy `AUTOREF_API_KEY` nie jest ustawiony; fallback NHTSA aktywuje się przy wyniku `null` z AutoRef — nie przy 5xx z proxy. |
+| Risk                                                                                           | Source           | Likelihood | Impact | Status / Mitigation                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | ---------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent używa `wrangler pages deploy` (komenda Pages) zamiast `wrangler deploy`                  | Actual deviation | H          | M      | **Mitigated**: projekt używa Workers Static Assets; poprawna komenda to `npx wrangler deploy`.                                                       |
+| Źle skonfigurowana ścieżka wyjściowa Angulara (`dist/drive-mate` vs `dist/drive-mate/browser`) | Research finding | H          | H      | **Mitigated**: `wrangler.toml` zapisuje na stałe `dist/drive-mate/browser` w `[assets] directory`.                                                   |
+| Odpowiedzi OpenRouter przekraczają limit 6 MB ciała odpowiedzi Workers                         | Unknown unknowns | M          | H      | **Mitigated**: `handleAI` streamuje przez `upstream.body` (przejście ReadableStream), bez buforowania.                                               |
+| Worker kieruje ruch do brzegu użytkownika, nie regionu Supabase, dodając 150–200ms opóźnienia  | Unknown unknowns | H          | M      | **Mitigated**: `[placement] mode = "smart"` ustawione w `wrangler.toml`.                                                                             |
+| SDK OpenRouter używa API Node.js niedostępnych w runtime Workers                               | Devil's advocate | M          | H      | **Mitigated**: proxy używa surowego `fetch` + bezpośrednio REST API OpenRouter, bez SDK.                                                             |
+| Duży bump wersji Wranglera psuje uwierzytelnianie CI                                           | Pre-mortem       | M          | M      | **Mitigated**: przypięte na `"wrangler": "^4.94.0"` w `devDependencies`; nie używać `@latest` w CI.                                                  |
+| Brak kroku deploy w CI — wdrożenie produkcyjne jest ręczne                                     | Actual gap       | H          | M      | **Open**: `.github/workflows/ci.yml` nie ma joba deploy. Trzeba dodać krok `npx wrangler deploy` z sekretem `CLOUDFLARE_API_TOKEN`.                  |
+| CORS `ALLOWED_ORIGINS` zahardkodowane do domeny `workers.dev`                                  | Actual gap       | L          | M      | **Open**: jeśli dodana zostanie własna domena, `functions/worker.ts:2` trzeba zaktualizować, by zawierał nowe origin.                                |
+| Brakujący lub wygasły klucz API AutoRef cicho psuje wyszukiwanie VIN                           | Operational      | M          | M      | `handleVin` zwraca `500`, gdy `AUTOREF_API_KEY` nie jest ustawiony; fallback NHTSA aktywuje się przy wyniku `null` z AutoRef — nie przy 5xx z proxy. |
 
 ---
 

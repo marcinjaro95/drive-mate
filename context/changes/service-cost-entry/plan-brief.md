@@ -16,13 +16,13 @@ The mark-done form has an optional "Cost" field. Empty saves `NULL`; a value ≥
 
 ## Key Decisions Made
 
-| Decision          | Choice                                          | Why                                                        | Source |
-| ----------------- | ----------------------------------------------- | ---------------------------------------------------------- | ------ |
-| Storage           | `numeric(10,2)` nullable, CHECK ≥ 0, no currency | Simplest; PRD has no multi-currency need                   | Plan   |
-| Validation        | Optional, ≥ 0, max 2 decimals                   | Matches optional posture of FR-006; zero allowed (warranty) | Plan   |
-| Visibility        | Persist only, no new view                       | Display belongs to S-13 / S-14; keeps the slice vertical   | Plan   |
-| AI prompt         | Cost excluded                                   | No effect on intervals; avoids sending financial data out  | Plan   |
-| Testing           | Vitest (service + component), no new e2e        | Fits existing specs and CI gate                            | Plan   |
+| Decision   | Choice                                           | Why                                                         | Source |
+| ---------- | ------------------------------------------------ | ----------------------------------------------------------- | ------ |
+| Storage    | `numeric(10,2)` nullable, CHECK ≥ 0, no currency | Simplest; PRD has no multi-currency need                    | Plan   |
+| Validation | Optional, ≥ 0, max 2 decimals                    | Matches optional posture of FR-006; zero allowed (warranty) | Plan   |
+| Visibility | Persist only, no new view                        | Display belongs to S-13 / S-14; keeps the slice vertical    | Plan   |
+| AI prompt  | Cost excluded                                    | No effect on intervals; avoids sending financial data out   | Plan   |
+| Testing    | Vitest (service + component), no new e2e         | Fits existing specs and CI gate                             | Plan   |
 
 ## Scope
 
@@ -36,10 +36,10 @@ Additive nullable column → `ServiceRecord.cost: number | null` → optional fo
 
 ## Phases at a Glance
 
-| Phase                      | What it delivers                                   | Key risk                                                       |
-| -------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
-| 1. Schema and data layer   | Migration, model type, service tests               | Required `cost` in `NewServiceRecord` breaks existing fixtures |
-| 2. Cost field in the form  | Optional validated input persisted on Mark as done | Two-decimal validation with Angular number inputs; empty ≠ 0   |
+| Phase                     | What it delivers                                   | Key risk                                                       |
+| ------------------------- | -------------------------------------------------- | -------------------------------------------------------------- |
+| 1. Schema and data layer  | Migration, model type, service tests               | Required `cost` in `NewServiceRecord` breaks existing fixtures |
+| 2. Cost field in the form | Optional validated input persisted on Mark as done | Two-decimal validation with Angular number inputs; empty ≠ 0   |
 
 **Prerequisites:** S-02 done (it is). Local Supabase running.
 **Estimated effort:** ~1–2 sessions across 2 phases.

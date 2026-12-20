@@ -156,12 +156,12 @@ Stan niezalogowany: wszystkie trasy są zabezpieczone uwierzytelnianiem. Niezalo
 Wszystkie pięć elementów greenfield obecnych przy przekazaniu:
 
 | Element                            | Status                                  |
-| ------------------------------------ | ------------------------------------------ |
-| Access Control                     | obecny                                     |
-| Business Logic (one-sentence rule) | obecna                                     |
-| Project artifacts                  | obecne                                     |
-| Timeline-cost acknowledged         | obecne (3 tygodnie — w granicach progu)    |
-| Non-Goals                          | obecne                                     |
+| ---------------------------------- | --------------------------------------- |
+| Access Control                     | obecny                                  |
+| Business Logic (one-sentence rule) | obecna                                  |
+| Project artifacts                  | obecne                                  |
+| Timeline-cost acknowledged         | obecne (3 tygodnie — w granicach progu) |
+| Non-Goals                          | obecne                                  |
 
 quality_check_status: accepted
 

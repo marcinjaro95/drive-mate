@@ -31,47 +31,47 @@ Prywatny właściciel samochodu wie, że auto wymaga serwisu, ale nie wie co, ki
 
 ## At a glance
 
-| ID    | Change ID                          | Outcome (user can …)                                                                                      | Prerequisites | PRD refs                       | Status |
-| ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------- | ------ |
-| F-01  | auth-scaffold                      | (fundament) uwierzytelnianie Supabase podłączone; route guard aktywny                                         | —              | Access Control                  | done   |
-| F-02  | data-schema-rls                    | (fundament) schemat vehicles + service_records z działającym RLS                                              | —              | FR-002, FR-005, FR-006          | done   |
-| S-01  | car-add-ai-schedule                | dodać samochód ręcznie i zobaczyć wygenerowany przez AI harmonogram konserwacji                               | F-01, F-02     | FR-002, FR-005, US-01           | done   |
-| S-01a | schedule-item-identity             | (usprawnienie) pozycje harmonogramu mają stabilne UUID; stan "wykonane" przetrwa między sesjami               | S-01           | FR-005, FR-006                  | done   |
-| S-02  | service-tracking                   | oznaczyć pozycję serwisową jako wykonaną, podając datę i przebieg                                             | S-01, S-01a    | FR-006                          | done   |
-| S-03  | vin-car-add                        | dodać samochód przez VIN z automatycznie uzupełnionymi polami                                                 | S-01           | FR-001, FR-004, US-01           | done   |
-| S-04  | car-deletion                       | usunąć samochód wraz z całą jego historią serwisową                                                           | S-01           | FR-003                          | done   |
-| S-05  | ui-improvements                    | korzystać z aplikacji przy spójnym, przemyślanym wyglądzie wizualnym                                          | S-01           | —                               | done   |
-| S-06  | vehicle-edit                       | edytować pola identyfikacyjne samochodu (marka, model, rok, silnik, rodzaj paliwa)                            | S-01           | FR-009                          | done   |
-| T-01  | testing-ai-schedule-hardening      | (jakość) testy jednostkowe serwisu harmonogramu AI + testy przepływu komponentu                               | S-01           | —                               | done   |
-| T-02  | testing-auth-ownership-enforcement | (jakość) testy guard'a uwierzytelniania, RLS i egzekwowania własności na poziomie aplikacji                    | F-01, F-02     | —                               | done   |
-| T-03  | testing-ci-test-gate               | (jakość) bramka CI w GitHub Actions uruchamia wszystkie testy przy każdym pushu                               | T-01, T-02     | —                               | done   |
-| F-03  | i18n-infrastructure                | (fundament) infrastruktura i18n (biblioteka runtime, klucze tłumaczeń PL/EN, zapisany wybór języka)          | F-04           | FR-011                          | ready  |
-| F-04  | ionic-design-foundation            | (fundament) Ionic zastępuje Angular Material; mobile-first motyw, tokeny designu i powłoka nawigacji         | —              | —                               | ready  |
-| S-07  | pwa-install                        | zainstalować DriveMate na ekranie głównym telefonu jako aplikację (PWA)                                        | S-01           | FR-010                          | ready  |
-| S-08  | vehicle-switcher-nav               | przełączać się między swoimi samochodami bezpośrednio z menu nawigacji                                         | S-01, F-04     | FR-012                          | ready  |
-| S-09  | language-switcher                  | zmienić język (PL domyślny / EN) w Ustawieniach, łącznie z harmonogramem AI                                    | F-03, S-17, S-01 | FR-011                        | proposed |
-| S-10  | ai-chat-assistant                  | zadać pytanie w języku naturalnym o swój samochód i dostać odpowiedź AI z podanym źródłem                      | S-01, S-01a, F-04 | FR-013                          | ready  |
-| S-11  | service-cost-entry                 | wybrać walutę samochodu i zapisać koszt przy oznaczaniu serwisu jako wykonanego, budując historię kosztów     | S-02, F-04     | FR-002, FR-009, FR-014          | ready  |
-| S-12  | receipt-ocr-cost                   | zeskanować zdjęcie paragonu/faktury, by automatycznie uzupełnić koszt serwisu                                  | S-11           | FR-015                          | proposed |
-| S-13  | service-history-list               | przeglądać historię serwisową jako listę posortowaną wg daty                                                   | S-02, F-04     | FR-007                          | ready  |
-| S-14  | service-record-edit                | edytować wcześniej zapisany rekord serwisowy bez usuwania i dodawania go od nowa                               | S-02, F-04     | FR-008                          | ready  |
-| S-16  | schedule-status-tabs               | przeglądać harmonogram w zakładkach wg statusu i dodawać rekord serwisowy w osobnym widoku                    | S-15           | FR-016                          | ready  |
-| S-17  | settings-tab                       | otworzyć zakładkę Ustawienia i zmienić motyw (jasny/ciemny); miejsce na przełącznik języka                   | F-04           | FR-017                          | ready  |
-| S-15  | ionic-screens-redesign             | korzystać na telefonie ze wszystkich dotychczasowych ekranów w nowym, minimalistycznym designie Ionic         | F-04           | —                               | ready  |
+| ID    | Change ID                          | Outcome (user can …)                                                                                      | Prerequisites     | PRD refs               | Status   |
+| ----- | ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------- | ---------------------- | -------- |
+| F-01  | auth-scaffold                      | (fundament) uwierzytelnianie Supabase podłączone; route guard aktywny                                     | —                 | Access Control         | done     |
+| F-02  | data-schema-rls                    | (fundament) schemat vehicles + service_records z działającym RLS                                          | —                 | FR-002, FR-005, FR-006 | done     |
+| S-01  | car-add-ai-schedule                | dodać samochód ręcznie i zobaczyć wygenerowany przez AI harmonogram konserwacji                           | F-01, F-02        | FR-002, FR-005, US-01  | done     |
+| S-01a | schedule-item-identity             | (usprawnienie) pozycje harmonogramu mają stabilne UUID; stan "wykonane" przetrwa między sesjami           | S-01              | FR-005, FR-006         | done     |
+| S-02  | service-tracking                   | oznaczyć pozycję serwisową jako wykonaną, podając datę i przebieg                                         | S-01, S-01a       | FR-006                 | done     |
+| S-03  | vin-car-add                        | dodać samochód przez VIN z automatycznie uzupełnionymi polami                                             | S-01              | FR-001, FR-004, US-01  | done     |
+| S-04  | car-deletion                       | usunąć samochód wraz z całą jego historią serwisową                                                       | S-01              | FR-003                 | done     |
+| S-05  | ui-improvements                    | korzystać z aplikacji przy spójnym, przemyślanym wyglądzie wizualnym                                      | S-01              | —                      | done     |
+| S-06  | vehicle-edit                       | edytować pola identyfikacyjne samochodu (marka, model, rok, silnik, rodzaj paliwa)                        | S-01              | FR-009                 | done     |
+| T-01  | testing-ai-schedule-hardening      | (jakość) testy jednostkowe serwisu harmonogramu AI + testy przepływu komponentu                           | S-01              | —                      | done     |
+| T-02  | testing-auth-ownership-enforcement | (jakość) testy guard'a uwierzytelniania, RLS i egzekwowania własności na poziomie aplikacji               | F-01, F-02        | —                      | done     |
+| T-03  | testing-ci-test-gate               | (jakość) bramka CI w GitHub Actions uruchamia wszystkie testy przy każdym pushu                           | T-01, T-02        | —                      | done     |
+| F-03  | i18n-infrastructure                | (fundament) infrastruktura i18n (biblioteka runtime, klucze tłumaczeń PL/EN, zapisany wybór języka)       | F-04              | FR-011                 | ready    |
+| F-04  | ionic-design-foundation            | (fundament) Ionic zastępuje Angular Material; mobile-first motyw, tokeny designu i powłoka nawigacji      | —                 | —                      | ready    |
+| S-07  | pwa-install                        | zainstalować DriveMate na ekranie głównym telefonu jako aplikację (PWA)                                   | S-01              | FR-010                 | ready    |
+| S-08  | vehicle-switcher-nav               | przełączać się między swoimi samochodami bezpośrednio z menu nawigacji                                    | S-01, F-04        | FR-012                 | ready    |
+| S-09  | language-switcher                  | zmienić język (PL domyślny / EN) w Ustawieniach, łącznie z harmonogramem AI                               | F-03, S-17, S-01  | FR-011                 | proposed |
+| S-10  | ai-chat-assistant                  | zadać pytanie w języku naturalnym o swój samochód i dostać odpowiedź AI z podanym źródłem                 | S-01, S-01a, F-04 | FR-013                 | ready    |
+| S-11  | service-cost-entry                 | wybrać walutę samochodu i zapisać koszt przy oznaczaniu serwisu jako wykonanego, budując historię kosztów | S-02, F-04        | FR-002, FR-009, FR-014 | ready    |
+| S-12  | receipt-ocr-cost                   | zeskanować zdjęcie paragonu/faktury, by automatycznie uzupełnić koszt serwisu                             | S-11              | FR-015                 | proposed |
+| S-13  | service-history-list               | przeglądać historię serwisową jako listę posortowaną wg daty                                              | S-02, F-04        | FR-007                 | ready    |
+| S-14  | service-record-edit                | edytować wcześniej zapisany rekord serwisowy bez usuwania i dodawania go od nowa                          | S-02, F-04        | FR-008                 | ready    |
+| S-16  | schedule-status-tabs               | przeglądać harmonogram w zakładkach wg statusu i dodawać rekord serwisowy w osobnym widoku                | S-15              | FR-016                 | ready    |
+| S-17  | settings-tab                       | otworzyć zakładkę Ustawienia i zmienić motyw (jasny/ciemny); miejsce na przełącznik języka                | F-04              | FR-017                 | ready    |
+| S-15  | ionic-screens-redesign             | korzystać na telefonie ze wszystkich dotychczasowych ekranów w nowym, minimalistycznym designie Ionic     | F-04              | —                      | ready    |
 
 ## Streams
 
 Pomoc nawigacyjna — grupuje pozycje dzielące ten sam łańcuch Prerequisites. Kanoniczna kolejność nadal wynika z grafu zależności poniżej; ta tabela to proponowana kolejność czytania dla równoległych ścieżek.
 
-| Stream | Theme                      | Chain                                       | Note                                                                               |
-| ------ | --------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
-| A      | Pętla auth i harmonogramu   | `F-01` → `S-01` → `S-01a` → `S-02` → `S-03`  | Kluczowa ścieżka szybkości; dowodzi north star. Wszystko gotowe.                      |
-| B      | Fundament danych i cykl życia | `F-02` → `S-01` (łączy się z A) / `S-04` / `S-06` | Fundament danych + cykl życia samochodu (usuwanie, edycja). Wszystko gotowe.          |
-| C      | Dopracowanie UI             | `S-01` → `S-05`                              | Spójność wizualna na kluczowych ekranach. Gotowe.                                     |
-| T      | Testy                       | `T-01` → `T-02` → `T-03`                     | Wszystkie trzy fazy gotowe; bramka CI aktywna. Nowe funkcje rozszerzają zestaw testów. |
-| D      | Mobilność i nawigacja (v2)  | `S-07` / `F-04` → `S-08`                     | Instalowalność PWA jest niezależna; przełącznik pojazdu czeka na powłokę nawigacji z F-04.|
+| Stream | Theme                                         | Chain                                               | Note                                                                                                                                                                                                               |
+| ------ | --------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A      | Pętla auth i harmonogramu                     | `F-01` → `S-01` → `S-01a` → `S-02` → `S-03`         | Kluczowa ścieżka szybkości; dowodzi north star. Wszystko gotowe.                                                                                                                                                   |
+| B      | Fundament danych i cykl życia                 | `F-02` → `S-01` (łączy się z A) / `S-04` / `S-06`   | Fundament danych + cykl życia samochodu (usuwanie, edycja). Wszystko gotowe.                                                                                                                                       |
+| C      | Dopracowanie UI                               | `S-01` → `S-05`                                     | Spójność wizualna na kluczowych ekranach. Gotowe.                                                                                                                                                                  |
+| T      | Testy                                         | `T-01` → `T-02` → `T-03`                            | Wszystkie trzy fazy gotowe; bramka CI aktywna. Nowe funkcje rozszerzają zestaw testów.                                                                                                                             |
+| D      | Mobilność i nawigacja (v2)                    | `S-07` / `F-04` → `S-08`                            | Instalowalność PWA jest niezależna; przełącznik pojazdu czeka na powłokę nawigacji z F-04.                                                                                                                         |
 | E      | Redesign Ionic, ustawienia i asystent AI (v2) | `F-04` → `S-15` → `S-16` / `S-17` → `S-09` / `S-10` | F-04 wprowadza Ionic (z motywem jasnym/ciemnym); S-15 migruje ekrany; S-16 przebudowuje harmonogram; S-17 to zakładka Ustawienia (motyw), do której S-09 (po F-03) dodaje język; AI chat powstaje od razu w Ionic. |
-| F      | Koszty i historia serwisowa (v2) | `F-04` → `S-11` → `S-12` / `S-13` / `S-14` | Ręczny koszt jest warunkiem OCR; FR-007/FR-008 niezależne od siebie, UI budowany po F-04. |
+| F      | Koszty i historia serwisowa (v2)              | `F-04` → `S-11` → `S-12` / `S-13` / `S-14`          | Ręczny koszt jest warunkiem OCR; FR-007/FR-008 niezależne od siebie, UI budowany po F-04.                                                                                                                          |
 
 ## Baseline
 
@@ -390,33 +390,33 @@ Dodatkowo zbadane 2026-12-18 pod kątem zakresu v2 — wszystkie poniższe warst
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                          | Suggested issue title                                     | Ready for `/10x-plan` | Notes  |
-| ---------- | ------------------------------------ | -------------------------------------------------------------- | ------------------------ | ------- |
-| F-01       | auth-scaffold                      | Auth scaffold: Supabase + Angular route guard                  | no                        | Gotowe |
-| F-02       | data-schema-rls                    | Data schema: vehicles + service_records with RLS                | no                        | Gotowe |
-| S-01       | car-add-ai-schedule                | Manual car add + AI maintenance schedule (north star)          | no                        | Gotowe |
-| S-01a      | schedule-item-identity             | Schedule item identity: stable UUIDs + session-persisted        | no                        | Gotowe |
-| S-02       | service-tracking                   | Service tracking: mark item done with date + mileage             | no                        | Gotowe |
-| S-03       | vin-car-add                        | VIN car add: AutoRef.eu lookup + field auto-populate              | no                        | Gotowe |
-| S-04       | car-deletion                       | Car deletion with cascade confirmation                           | no                        | Gotowe |
-| S-05       | ui-improvements                    | UI polish: consistent design across core screens                 | no                        | Gotowe |
-| S-06       | vehicle-edit                       | Vehicle edit: identity fields; VIN immutable                      | no                        | Gotowe |
-| T-01       | testing-ai-schedule-hardening      | Tests: AI schedule service + component flow                       | no                        | Gotowe |
-| T-02       | testing-auth-ownership-enforcement | Tests: auth guard + RLS + ownership enforcement                   | no                        | Gotowe |
-| T-03       | testing-ci-test-gate               | Tests: GitHub Actions CI gate                                     | no                        | Gotowe |
-| F-03       | i18n-infrastructure                | i18n infrastructure: runtime library + PL/EN translation keys     | yes                       | Po F-04; odblokowuje S-09 |
-| F-04       | ionic-design-foundation            | Ionic foundation: replace Angular Material, mobile-first theme + shell | yes                  | Odblokowuje S-15 i nowe UI |
-| S-07       | pwa-install                        | PWA installability: manifest + service worker + home-screen install | yes                     | — |
-| S-08       | vehicle-switcher-nav               | Vehicle switcher in main navigation menu                          | yes                       | — |
-| S-09       | language-switcher                  | Language switcher (PL/EN) in Settings + bilingual AI schedule      | no                        | Czeka na F-03, S-17 |
-| S-10       | ai-chat-assistant                  | AI chat assistant: natural-language Q&A with source attribution    | yes                       | — |
-| S-11       | service-cost-entry                 | Manual service cost entry + per-vehicle currency                   | yes                       | Po F-04 |
-| S-12       | receipt-ocr-cost                   | Receipt/invoice OCR auto-fill for cost entry                       | no                        | Czeka na S-11 |
-| S-13       | service-history-list               | Service history list, date-sorted (unparked FR-007)                | yes                       | — |
-| S-14       | service-record-edit                | Edit service record (unparked FR-008)                              | yes                       | Po F-04 |
-| S-17       | settings-tab                       | Settings tab: dark/light theme (language slot for S-09)            | yes                       | Po F-04 |
-| S-15       | ionic-screens-redesign             | Ionic redesign: migrate existing screens off Angular Material      | yes                       | Po F-04 |
-| S-16       | schedule-status-tabs               | Schedule status tabs + service-record on separate route            | no                        | Po S-15 |
+| Roadmap ID | Change ID                          | Suggested issue title                                                  | Ready for `/10x-plan` | Notes                      |
+| ---------- | ---------------------------------- | ---------------------------------------------------------------------- | --------------------- | -------------------------- |
+| F-01       | auth-scaffold                      | Auth scaffold: Supabase + Angular route guard                          | no                    | Gotowe                     |
+| F-02       | data-schema-rls                    | Data schema: vehicles + service_records with RLS                       | no                    | Gotowe                     |
+| S-01       | car-add-ai-schedule                | Manual car add + AI maintenance schedule (north star)                  | no                    | Gotowe                     |
+| S-01a      | schedule-item-identity             | Schedule item identity: stable UUIDs + session-persisted               | no                    | Gotowe                     |
+| S-02       | service-tracking                   | Service tracking: mark item done with date + mileage                   | no                    | Gotowe                     |
+| S-03       | vin-car-add                        | VIN car add: AutoRef.eu lookup + field auto-populate                   | no                    | Gotowe                     |
+| S-04       | car-deletion                       | Car deletion with cascade confirmation                                 | no                    | Gotowe                     |
+| S-05       | ui-improvements                    | UI polish: consistent design across core screens                       | no                    | Gotowe                     |
+| S-06       | vehicle-edit                       | Vehicle edit: identity fields; VIN immutable                           | no                    | Gotowe                     |
+| T-01       | testing-ai-schedule-hardening      | Tests: AI schedule service + component flow                            | no                    | Gotowe                     |
+| T-02       | testing-auth-ownership-enforcement | Tests: auth guard + RLS + ownership enforcement                        | no                    | Gotowe                     |
+| T-03       | testing-ci-test-gate               | Tests: GitHub Actions CI gate                                          | no                    | Gotowe                     |
+| F-03       | i18n-infrastructure                | i18n infrastructure: runtime library + PL/EN translation keys          | yes                   | Po F-04; odblokowuje S-09  |
+| F-04       | ionic-design-foundation            | Ionic foundation: replace Angular Material, mobile-first theme + shell | yes                   | Odblokowuje S-15 i nowe UI |
+| S-07       | pwa-install                        | PWA installability: manifest + service worker + home-screen install    | yes                   | —                          |
+| S-08       | vehicle-switcher-nav               | Vehicle switcher in main navigation menu                               | yes                   | —                          |
+| S-09       | language-switcher                  | Language switcher (PL/EN) in Settings + bilingual AI schedule          | no                    | Czeka na F-03, S-17        |
+| S-10       | ai-chat-assistant                  | AI chat assistant: natural-language Q&A with source attribution        | yes                   | —                          |
+| S-11       | service-cost-entry                 | Manual service cost entry + per-vehicle currency                       | yes                   | Po F-04                    |
+| S-12       | receipt-ocr-cost                   | Receipt/invoice OCR auto-fill for cost entry                           | no                    | Czeka na S-11              |
+| S-13       | service-history-list               | Service history list, date-sorted (unparked FR-007)                    | yes                   | —                          |
+| S-14       | service-record-edit                | Edit service record (unparked FR-008)                                  | yes                   | Po F-04                    |
+| S-17       | settings-tab                       | Settings tab: dark/light theme (language slot for S-09)                | yes                   | Po F-04                    |
+| S-15       | ionic-screens-redesign             | Ionic redesign: migrate existing screens off Angular Material          | yes                   | Po F-04                    |
+| S-16       | schedule-status-tabs               | Schedule status tabs + service-record on separate route                | no                    | Po S-15                    |
 
 ## Open Roadmap Questions
 
@@ -444,16 +444,16 @@ Dodatkowo zbadane 2026-12-18 pod kątem zakresu v2 — wszystkie poniższe warst
 
 ## Done
 
-| Date       | Change ID                          | Roadmap ID | Summary                                                                                  |
-| ---------- | ------------------------------------ | ------------ | ------------------------------------------------------------------------------------------ |
-| 2026-06-04 | auth-scaffold                      | F-01       | Wdrożone i zweryfikowane Supabase auth + Angular route guard                                |
-| 2026-06-04 | data-schema-rls                    | F-02       | Zastosowany schemat vehicles + service_records z RLS; migracje wykonane                     |
-| 2026-06-07 | car-add-ai-schedule                | S-01       | Ręczne dodanie samochodu + harmonogram konserwacji AI — wysłany kamień milowy north star    |
+| Date       | Change ID                          | Roadmap ID | Summary                                                                                      |
+| ---------- | ---------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| 2026-06-04 | auth-scaffold                      | F-01       | Wdrożone i zweryfikowane Supabase auth + Angular route guard                                 |
+| 2026-06-04 | data-schema-rls                    | F-02       | Zastosowany schemat vehicles + service_records z RLS; migracje wykonane                      |
+| 2026-06-07 | car-add-ai-schedule                | S-01       | Ręczne dodanie samochodu + harmonogram konserwacji AI — wysłany kamień milowy north star     |
 | 2026-06-07 | service-tracking                   | S-02       | Oznaczanie pozycji serwisowej jako wykonanej z datą i przebiegiem; harmonogram się przelicza |
-| 2026-06-07 | ui-improvements                    | S-05       | Spójny design na wszystkich kluczowych ekranach                                             |
-| 2026-06-11 | schedule-item-identity             | S-01a      | Stabilny UUID dla każdego ScheduleItem; stan "wykonane" przetrwa między sesjami przez bazę  |
+| 2026-06-07 | ui-improvements                    | S-05       | Spójny design na wszystkich kluczowych ekranach                                              |
+| 2026-06-11 | schedule-item-identity             | S-01a      | Stabilny UUID dla każdego ScheduleItem; stan "wykonane" przetrwa między sesjami przez bazę   |
 | 2026-06-13 | vin-car-add                        | S-03       | Wyszukiwanie VIN przez AutoRef.eu; proxy Cloudflare Worker + UI formularza Angular           |
-| 2026-06-13 | testing-ai-schedule-hardening      | T-01       | Zestaw testów serwisu harmonogramu AI + testy przepływu generowania komponentu              |
+| 2026-06-13 | testing-ai-schedule-hardening      | T-01       | Zestaw testów serwisu harmonogramu AI + testy przepływu generowania komponentu               |
 | 2026-06-13 | testing-auth-ownership-enforcement | T-02       | Testy guard'a uwierzytelniania, RLS i egzekwowania własności na poziomie aplikacji           |
 | 2026-06-14 | car-deletion                       | S-04       | Usuwanie samochodu z oknem potwierdzenia; kaskadowo usuwa service_records                    |
 | 2026-06-14 | testing-ci-test-gate               | T-03       | Bramka CI w GitHub Actions; zablokowana wersja Node                                          |
