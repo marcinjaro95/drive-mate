@@ -1,0 +1,24 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--dm-space-3);
+  border: 1px solid var(--dm-color-badge-border);
+  border-radius: var(--dm-radius-pill);
+  background: var(--dm-color-badge-bg);
+  font-size: var(--dm-font-size-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-overdue {
+  color: var(--dm-color-overdue);
+}
+
+.badge-due-soon {
+  color: var(--dm-color-due-soon);
+}
+
+.badge-upcoming {
+  color: var(--dm-color-ok);
+}

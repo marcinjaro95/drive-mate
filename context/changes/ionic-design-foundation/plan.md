@@ -104,3 +104,16 @@
 - [x] 1.6 Decyzja o trybie nawigacji (Angular Router + `ion-router-outlet` w Fazie 3)
 - [x] 1.7 `npm run build`, `npm test`, `eslint`: bez błędów
 - [ ] 1.8 Ręczna weryfikacja w przeglądarce (ekrany Material bez regresji)
+
+## Decyzje Fazy 2
+- Nowe komponenty współdzielone w `src/app/shared/`: `page-header` (gradient, link wstecz, tytuł, podtytuł, slot akcji), `status-badge` (biała pigułka, szary obrys, kolorowy tekst), `empty-state`, `banner` (warning/error/info, opcjonalny krzyżyk 44 px), `skeleton-card`, `confirm-modal` (`ion-modal` + `ConfirmModalService`).
+- Karta to klasa globalna `.dm-card`; przyciski `ion-button` mają globalnie 44 px, radius 12, 15 px bold; neutralny obrys przez klasę `dm-neutral` (`src/theme/components.scss`).
+- Stary `confirm-dialog` (Material) zostaje do Fazy 3. Konsumenci (`vehicle-list`, `schedule-view`) i ich specyfikacje przechodzą na `ConfirmModalService` razem z migracją ekranów, żeby nie dotykać teraz `schedule-view.ts` (ma niezatwierdzone zmiany na `master`).
+- Reguła źródła pozycji harmonogramu: komponenty nie renderują pozycji AI, więc reguła będzie egzekwowana w widoku harmonogramu (Faza 3); `status-badge` nie zastępuje podpisu "Source: …".
+
+### Faza 2: Komponenty współdzielone
+- [x] 2.1 `page-header`, `status-badge`, `empty-state`, `banner`, `skeleton-card` + testy
+- [x] 2.2 `confirm-modal` + `ConfirmModalService` + testy (sukces, błąd, anulowanie)
+- [x] 2.3 Globalne style `.dm-card` i `ion-button` (`components.scss`)
+- [x] 2.4 `npm run build`, `npm test` (97 zaliczonych), eslint, tsc: bez błędów
+- [ ] 2.5 Ręczna weryfikacja wizualna w przeglądarce (po podpięciu w Fazie 3)

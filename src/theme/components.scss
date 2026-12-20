@@ -1,0 +1,40 @@
+// Global building blocks shared by migrated screens. Uses --dm-* tokens only.
+
+.dm-card {
+  background: var(--dm-color-surface);
+  border: 1px solid var(--dm-color-card-border);
+  border-radius: var(--dm-radius-lg);
+  padding: var(--dm-space-4);
+}
+
+// Every button is 44px tall, radius 12, label 15px bold (see Penpot Button components).
+ion-button {
+  --border-radius: var(--dm-radius-md);
+  min-height: var(--dm-control-height);
+  font-size: var(--dm-font-size-base);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button[fill='outline'] {
+  --border-width: 1px;
+}
+
+// Neutral (black/white) outline button, e.g. Cancel, Edit, Sign out.
+ion-button.dm-neutral {
+  --color: var(--dm-color-text);
+  --border-color: var(--dm-color-border);
+}
+
+// Confirm dialog (ion-modal) sizing and card-like surface.
+ion-modal.dm-confirm-modal {
+  --width: min(92vw, 400px);
+  --height: auto;
+  --border-radius: 24px;
+  --background: var(--dm-color-surface);
+}
+
+ion-modal.dm-confirm-modal::part(content) {
+  border: 1px solid var(--dm-color-card-border);
+}

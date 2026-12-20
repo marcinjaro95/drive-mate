@@ -1,0 +1,16 @@
+<div
+  [class]="'banner banner-' + variant()"
+  [attr.role]="variant() === 'error' ? 'alert' : 'status'"
+>
+  <div class="banner-text"><ng-content /></div>
+  @if (dismissible()) {
+    <ion-button
+      class="dm-neutral banner-dismiss"
+      fill="clear"
+      aria-label="Dismiss"
+      (click)="dismissed.emit()"
+    >
+      <ion-icon slot="icon-only" [icon]="closeIcon" />
+    </ion-button>
+  }
+</div>
